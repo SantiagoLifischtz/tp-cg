@@ -1,8 +1,12 @@
 import * as THREE from 'three';
+import { Timer } from 'three/addons/misc/Timer.js';
 
 let torus, cube, cone;
 
 export class SceneManager {
+
+	timer = new Timer();
+
 	constructor(scene) {
 		const light = new THREE.DirectionalLight(0xffffff, 1);
 
@@ -36,7 +40,9 @@ export class SceneManager {
 	}
 
 	animate() {
-		torus.rotation.x += 0.01;
-		torus.rotation.y += 0.01;
+		this.timer.update();
+		let dt = this.timer.getDelta();
+		torus.rotation.x += 1.44 * dt;
+		torus.rotation.y += 1.44 * dt;
 	}
 }
