@@ -3,6 +3,7 @@ import { Timer } from 'three/addons/misc/Timer.js';
 import { buildCutterWing } from './pieces/wings/cutter';
 import { clamp } from 'three/src/math/MathUtils.js';
 import { buildVoxelWing } from './pieces/wings/voxel';
+import { buildPenguinWing } from './pieces/wings/penguin';
 
 export class SceneManager {
 
@@ -14,7 +15,7 @@ export class SceneManager {
 		light.position.set(1, 1, 1);
 		scene.add(light);
 
-		const hemiLight = new THREE.HemisphereLight(0xffffff, 0x202020);
+		const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff);
 		scene.add(hemiLight);
 
 		const axes = new THREE.AxesHelper(3);
@@ -24,10 +25,15 @@ export class SceneManager {
 		// const depth = length * clamp(params.curvature, 0, 1);
 		// const wingGeometry = buildCutterWing(length, 1.5, 0.3, depth);
 
-		const wingGeometry = buildVoxelWing(new THREE.Vector3(1,1,1), params.maxHeightVariation)
+		// const wingGeometry = buildVoxelWing(new THREE.Vector3(1,1,1), params.maxHeightVariation)
+		
+		const wingGeometry = buildPenguinWing(8, 4, 2, 1);
+		
 		const wingMaterial = new THREE.MeshPhongMaterial({
 			color: 0x0000ff,
 			specular: 0xffffff,
+			wireframe: true,
+			side: THREE.DoubleSide
 		});
 		
 		const wing = new THREE.Mesh(wingGeometry, wingMaterial)
