@@ -1,14 +1,18 @@
 import * as THREE from 'three';
+import * as dat from 'dat.gui';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 import { SceneManager } from './sceneManager.js';
 let scene, camera, renderer, container, sceneManager;
 
+const params = {
+	curvature: 0.0
+};
+
 function setupThreeJs() {
 	container = document.getElementById('container3D');
 
 	renderer = new THREE.WebGLRenderer();
-	scene = new THREE.Scene();
 
 	container.appendChild(renderer.domElement);
 
@@ -20,6 +24,17 @@ function setupThreeJs() {
 
 	window.addEventListener('resize', onResize);
 	onResize();
+}
+
+function buildScene() {
+	scene = new THREE.Scene();
+	sceneManager.buildScene(scene, params);
+}
+
+function createUI() {
+	const gui = new dat.GUI();
+
+	gui.add(params, "curvature", 0, 1, 0.01).onChange((value) => buildScene())
 }
 
 function onResize() {
@@ -36,5 +51,7 @@ function animate() {
 }
 
 setupThreeJs();
-sceneManager = new SceneManager(scene);
+sceneManager = new SceneManager();
+buildScene();
+createUI();
 animate();

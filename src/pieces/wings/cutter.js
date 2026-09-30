@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
+import { lerp } from 'three/src/math/MathUtils.js';
 
 export function buildCutterWing(length, width, height, depth) {
 
@@ -10,20 +11,23 @@ export function buildCutterWing(length, width, height, depth) {
         .lineTo(-width/2, height/2)
         .closePath();
 
-    const func = getSamplingFunction(length, profileShape, depth);
+    const func = getSamplingFunction(length, width, profileShape, depth);
 
     const parametric = new ParametricGeometry(func, 50, 50);
     const cover = new THREE.ShapeGeometry(profileShape, 50).rotateY(-Math.PI/2);
     return BufferGeometryUtils.mergeGeometries([parametric, cover]);
 }
 
-function getSamplingFunction(length, profileShape, depth) {
+function getSamplingFunction(length, width, profileShape, depth) {
 
-    const controlX = Math.min((length+depth)/2, length);
+    const curvature = depth/length;
+    const middleLength = length-width/2
+    const controlX = Math.min((middleLength+depth)/2, middleLength);
+    const endX = lerp(length, middleLength, curvature);
     
     const p0 = new THREE.Vector3(0, 0, 0);
     const p1 = new THREE.Vector3(controlX, 0, 0);
-    const p2 = new THREE.Vector3(length, 0, -depth);
+    const p2 = new THREE.Vector3(endX, 0, -(depth - (width/2) * (curvature)));
     const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
 
     const binormal = new THREE.Vector3(0, 1, 0);
