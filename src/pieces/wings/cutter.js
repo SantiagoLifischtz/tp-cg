@@ -1,0 +1,50 @@
+import * as THREE from 'three';
+import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
+
+export function buildCutterWing(length, width, height, depth) {
+
+    const profileShape = new THREE.Shape()
+        .moveTo(-width/2, height/2)
+        .quadraticCurveTo(0, height/2, width/2, 0)
+        .quadraticCurveTo(0, -height/2, -width/2, -height/2)
+        .lineTo(-width/2, height/2)
+        .closePath();
+
+    const func = getSamplingFunction(length, profileShape, depth);
+
+    const parametric = new ParametricGeometry(func, 50, 50);
+    const cover = new THREE.ShapeGeometry(profileShape, 50).rotateY(-Math.PI/2);
+    return BufferGeometryUtils.mergeGeometries([parametric, cover]);
+}
+
+function getSamplingFunction(length, profileShape, depth) {
+
+    const controlX = Math.min((length+depth)/2, length);
+    
+    const p0 = new THREE.Vector3(0, 0, 0);
+    const p1 = new THREE.Vector3(controlX, 0, 0);
+    const p2 = new THREE.Vector3(length, 0, -depth);
+    const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+
+    const binormal = new THREE.Vector3(0, 1, 0);
+
+    return function(u,v,target) {
+        
+        const shapePos = profileShape.getPointAt(u);
+        shapePos.y *= 1-v*v;
+        
+        const pos = curve.getPointAt(v);
+        const tangent = curve.getTangentAt(v);
+        const normal = new THREE.Vector3().copy(tangent).cross(binormal);
+
+        const matrix = new THREE.Matrix4(
+            normal.x, binormal.x, tangent.x, pos.x,
+            normal.y, binormal.y, tangent.y, pos.y,
+            normal.z, binormal.z, tangent.z, pos.z,
+            0, 0, 0, 1
+        );
+
+        const finalPos = new THREE.Vector3(shapePos.x, shapePos.y, 0).applyMatrix4(matrix);
+        target.set(finalPos.x, finalPos.y, finalPos.z);
+    }
+}
