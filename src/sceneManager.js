@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Timer } from 'three/addons/misc/Timer.js';
 import { buildCutterWing } from './pieces/wings/cutter';
 import { clamp } from 'three/src/math/MathUtils.js';
+import { buildVoxelWing } from './pieces/wings/voxel';
 
 export class SceneManager {
 
@@ -13,21 +14,32 @@ export class SceneManager {
 		light.position.set(1, 1, 1);
 		scene.add(light);
 
-		const ambientLight = new THREE.AmbientLight(0x666666);
-		scene.add(ambientLight);
+		const hemiLight = new THREE.HemisphereLight(0xffffff, 0x202020);
+		scene.add(hemiLight);
 
 		const axes = new THREE.AxesHelper(3);
 		scene.add(axes);
 
-		const length = 4;
-		const depth = length * clamp(params.curvature, 0, 1);
-		const wingGeometry = buildCutterWing(length, 1.5, 0.5, depth);
+		// const length = 4;
+		// const depth = length * clamp(params.curvature, 0, 1);
+		// const wingGeometry = buildCutterWing(length, 1.5, 0.3, depth);
+
+		const wingGeometry = buildVoxelWing(new THREE.Vector3(1,1,1), params.maxHeightVariation)
+		const wingMaterial = new THREE.MeshPhongMaterial({
+			color: 0x0000ff,
+			specular: 0xffffff,
+			transparent: true,
+			opacity: 0.5
+		});
 		
-		const wing = new THREE.Mesh(wingGeometry, new THREE.MeshPhongMaterial({
-			color: 0xffaf00,
-			specular: 0xffffff
-		}))
+		const wing = new THREE.Mesh(wingGeometry, wingMaterial)
+		wing.position.setX(1);
 		scene.add(wing);
+
+		const wing2 = new THREE.Mesh(wingGeometry, wingMaterial);
+		wing2.scale.x *= -1;
+		wing2.position.setX(-1);
+		scene.add(wing2);
 	}
 
 	animate() {

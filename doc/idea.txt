@@ -29,14 +29,7 @@ made of rows of cubes, like this
 
 each column is a bit below the previous one
 
-param: separation of the columns, revealing connectors between them
-
-[]-[]
-[]-[]-[]-[]
-[]-[]-[]-[]-[]-[]
-[]-[]-[]-[]-[]-[]-[]
-            []-[]-[]
-                  []
+param: height variation of the cubes
 
 3. Penguin
 

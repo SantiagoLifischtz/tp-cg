@@ -6,7 +6,8 @@ import { SceneManager } from './sceneManager.js';
 let scene, camera, renderer, container, sceneManager;
 
 const params = {
-	curvature: 0.0
+	curvature: 0,
+	maxHeightVariation: 0
 };
 
 function setupThreeJs() {
@@ -34,7 +35,8 @@ function buildScene() {
 function createUI() {
 	const gui = new dat.GUI();
 
-	gui.add(params, "curvature", 0, 1, 0.01).onChange((value) => buildScene())
+	gui.add(params, "curvature", 0, 1, 0.01).onChange(value => buildScene());
+	gui.add(params, "maxHeightVariation", 0, 1, 0.01).onChange(value => buildScene());
 }
 
 function onResize() {
