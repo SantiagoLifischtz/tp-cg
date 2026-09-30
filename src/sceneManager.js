@@ -28,8 +28,6 @@ export class SceneManager {
 		const wingMaterial = new THREE.MeshPhongMaterial({
 			color: 0x0000ff,
 			specular: 0xffffff,
-			transparent: true,
-			opacity: 0.5
 		});
 		
 		const wing = new THREE.Mesh(wingGeometry, wingMaterial)
