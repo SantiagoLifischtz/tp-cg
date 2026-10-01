@@ -8,7 +8,7 @@ export function buildPenguinWing(length, width, height, frequency) {
     width /= 2;
     const squish = 0.2;
     const bulgeIn = 0.25;
-    const middleHeightFactor = 3;
+    const middleHeightFactor = 2.5;
 
     const func = getSamplingFunction(length, width, height, frequency, squish, bulgeIn, middleHeightFactor);
     const parametric = new ParametricGeometry(func, 100, 100);
@@ -77,7 +77,7 @@ function getSamplingFunction(length, width, height, frequency, squish, bulgeIn, 
 
     return function (u,v,target) {
 
-        const lengthFactor = Math.pow(1-v, 1/3);
+        const lengthFactor = Math.pow(Math.max(1-v, 1e-10), 1/3);
 
         const sine = Math.sin(frequency*v*Math.PI);
         const inwardFactor = Math.pow(sine, 6);
