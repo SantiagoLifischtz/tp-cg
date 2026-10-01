@@ -1,25 +1,27 @@
 import * as THREE from 'three';
-import { ParametricGeometry } from 'three/examples/jsm/Addons.js';
+import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { clamp } from 'three/src/math/MathUtils.js';
 
 export function buildPenguinWing(length, width, height, frequency) {
 
-    const func = getSamplingFunction(length, width, height, frequency);
-    return new ParametricGeometry(func, 100, 100);
-}
-
-const middleHeightFactor = 3;
-
-function getSamplingFunction(length, width, height, frequency) {
-
     height /= 2;
     width /= 2;
+    const squish = 0.2;
+    const bulgeIn = 0.25;
+    const middleHeightFactor = 3;
+
+    const func = getSamplingFunction(length, width, height, frequency, squish, bulgeIn, middleHeightFactor);
+    const parametric = new ParametricGeometry(func, 100, 100);
+    const cover = getCoverGeometry(width, height, squish, middleHeightFactor);
+
+    return BufferGeometryUtils.mergeGeometries([parametric, cover])
+}
+
+
+function getSamplingFunction(length, width, height, frequency, squish, bulgeIn, middleHeightFactor) {
 
     const outerHeight = height/(1+middleHeightFactor)
     const middle = height - outerHeight;
-
-    const squish = 0.2;
-    const bulgeIn = 0.25;
 
     const topCurve = new THREE.Shape()
         .moveTo(-width, middle)
@@ -87,4 +89,21 @@ function getSamplingFunction(length, width, height, frequency) {
 
         target.set(x,y,z);
     }
+}
+
+function getCoverGeometry(width, height, squish, middleHeightFactor) {
+
+    const outerHeight = height/(1+middleHeightFactor)
+    const middle = height - outerHeight;
+
+    const shape = new THREE.Shape()
+        .moveTo(-width, middle)
+        .bezierCurveTo(-width + width*squish, height, -width*squish, height, 0, height)
+        .bezierCurveTo(width*squish, height, width - width*squish, height, width, middle)
+        .quadraticCurveTo(width + width*squish*middleHeightFactor, 0, width, -middle)
+        .bezierCurveTo(width - width*squish, -height, width*squish, -height, 0, -height)
+        .bezierCurveTo(-width*squish, -height, width*squish - width, -height, -width, -middle)
+        .quadraticCurveTo(-width - width*squish*middleHeightFactor, 0, -width, middle)
+
+    return new THREE.ShapeGeometry(shape).rotateY(-Math.PI/2);
 }
