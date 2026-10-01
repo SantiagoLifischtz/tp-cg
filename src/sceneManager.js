@@ -27,10 +27,11 @@ export class SceneManager {
 
 		// const wingGeometry = buildVoxelWing(new THREE.Vector3(1,1,1), params.maxHeightVariation)
 		
-		const wingGeometry = buildPenguinWing(4, 2, 1, 5);
+		const wingGeometry = buildPenguinWing(4, 2, 0.75, params.holeFrequency);
 		
 		const wingMaterial = new THREE.MeshPhongMaterial({
-			color: 0x0000ff
+			color: 0x0000ff,
+			specular: 0x7f7f7f
 		});
 		
 		const wing = new THREE.Mesh(wingGeometry, wingMaterial)

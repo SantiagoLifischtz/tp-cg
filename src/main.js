@@ -7,7 +7,8 @@ let scene, camera, renderer, container, sceneManager;
 
 const params = {
 	curvature: 0,
-	maxHeightVariation: 0
+	maxHeightVariation: 0,
+	holeFrequency: 0,
 };
 
 function setupThreeJs() {
@@ -37,6 +38,7 @@ function createUI() {
 
 	gui.add(params, "curvature", 0, 1, 0.01).onChange(value => buildScene());
 	gui.add(params, "maxHeightVariation", 0, 1, 0.01).onChange(value => buildScene());
+	gui.add(params, "holeFrequency", 0, 10, 0.1).onChange(value => buildScene());
 }
 
 function onResize() {

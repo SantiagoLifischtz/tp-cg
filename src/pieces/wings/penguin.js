@@ -63,7 +63,7 @@ function getSamplingFunction(length, width, height, frequency, squish, bulgeIn, 
         if (t <= 0.5) {
             // 0.25 - 0.5
             const t1 = 4*t-1;
-            return rightCurve.getPoint(t1).lerp(rightInward.getPoint(t1), inward);
+            return rightCurve.getPointAt(t1).lerp(rightInward.getPointAt(t1), inward);
         }
         if (t <= 0.75) {
             // 0.5 - 0.75
@@ -72,7 +72,7 @@ function getSamplingFunction(length, width, height, frequency, squish, bulgeIn, 
         }
         // 0.75 - 1
         const t3 = 4*t-3;
-        return leftCurve.getPoint(t3).lerp(leftInward.getPoint(t3), inward);
+        return leftCurve.getPointAt(t3).lerp(leftInward.getPointAt(t3), inward);
     }
 
     return function (u,v,target) {
@@ -80,7 +80,7 @@ function getSamplingFunction(length, width, height, frequency, squish, bulgeIn, 
         const lengthFactor = Math.pow(Math.max(1-v, 1e-10), 1/3);
 
         const sine = Math.sin(frequency*v*Math.PI);
-        const inwardFactor = Math.pow(sine, 6);
+        const inwardFactor = Math.pow(sine, 4);
         const shapePos = curve(u, inwardFactor);
 
         const x = length*v;
