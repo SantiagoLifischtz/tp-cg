@@ -23,7 +23,7 @@ export function buildVoxelWing(cubeScale, yVariation, xSeparation = 0, zSeparati
         let bitmap = bitmaps[i];
 
         let x = cubeScale.x/2;
-        let z = (cubeScale.z + zSeparation) * i;
+        let z = (cubeScale.z + zSeparation) * -i;
 
         while(bitmap > 0) {
 
