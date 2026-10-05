@@ -4,6 +4,7 @@ import { buildCutterWing } from './pieces/wings/cutter';
 import { clamp } from 'three/src/math/MathUtils.js';
 import { buildVoxelWing } from './pieces/wings/voxel';
 import { buildPenguinWing } from './pieces/wings/penguin';
+import { buildTriangleThruster } from './pieces/thrusters/triangle';
 
 export class SceneManager {
 
@@ -15,7 +16,7 @@ export class SceneManager {
 		light.position.set(-1, 1, -1);
 		scene.add(light);
 
-		scene.add(new THREE.DirectionalLightHelper(light))
+		// scene.add(new THREE.DirectionalLightHelper(light))
 
 		const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff);
 		scene.add(hemiLight);
@@ -23,6 +24,39 @@ export class SceneManager {
 		const axes = new THREE.AxesHelper(3);
 		scene.add(axes);
 
+		// this.addWings(scene, params);
+		this.addThrusters(scene);
+	}
+
+	addThrusters(scene) {
+		
+		const thrusterGeometry = buildTriangleThruster(1, 0.8, 0.8, 0.3);
+		const material = new THREE.MeshPhongMaterial({
+			color: 0x3f3f3f,
+			specular: 0xffffff,
+			side: THREE.DoubleSide
+		})
+
+		const thrusters = new THREE.Group();
+
+		const thruster1 = new THREE.Mesh(thrusterGeometry, material);
+		
+		const thruster2 = thruster1.clone();
+		thruster2.position.setY(0.8);
+		thruster2.scale.multiplyScalar(0.8);
+		
+		const thruster3 = thruster1.clone();
+		thruster3.position.setY(1.5);
+		thruster3.scale.multiplyScalar(0.64);
+
+		thrusters.add(thruster1);
+		thrusters.add(thruster2);
+		thrusters.add(thruster3);
+
+		scene.add(thrusters);
+	}
+
+	addWings(scene, params) {
 		// const length = 4;
 		// const depth = length * clamp(params.curvature, 0, 1);
 		// const wingGeometry = buildCutterWing(length, 1.5, 0.3, depth);
