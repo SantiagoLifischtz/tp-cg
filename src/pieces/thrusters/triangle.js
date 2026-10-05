@@ -10,11 +10,11 @@ export function buildTriangleThruster(length, width, height, startScale) {
         .moveTo(-width, height)
         .lineTo(width, height)
         .lineTo(0, -height)
-        .closePath();
+        .lineTo(-width, height)
 
     const func = getSamplingFunction(length, triangle, startScale);
     
-    const borders = new ParametricGeometry(func, 50, 50);
+    const borders = new ParametricGeometry(func, 90, 50);
 
     const cover = new THREE.ShapeGeometry(triangle);
     cover.scale(startScale, startScale, startScale);

@@ -5,6 +5,7 @@ import { clamp } from 'three/src/math/MathUtils.js';
 import { buildVoxelWing } from './pieces/wings/voxel';
 import { buildPenguinWing } from './pieces/wings/penguin';
 import { buildTriangleThruster } from './pieces/thrusters/triangle';
+import { buildTubeThruster } from './pieces/thrusters/tube';
 
 export class SceneManager {
 
@@ -25,10 +26,11 @@ export class SceneManager {
 		scene.add(axes);
 
 		// this.addWings(scene, params);
-		this.addThrusters(scene);
+		// this.addTriangleThrusters(scene);
+		scene.add(this.getQuadThruster());
 	}
 
-	addThrusters(scene) {
+	addTriangleThrusters(scene) {
 		
 		const thrusterGeometry = buildTriangleThruster(1, 0.8, 0.8, 0.3);
 		const material = new THREE.MeshPhongMaterial({
@@ -54,6 +56,35 @@ export class SceneManager {
 		thrusters.add(thruster3);
 
 		scene.add(thrusters);
+	}
+
+	getQuadThruster() {
+		const geometry = buildTubeThruster(4, 2, 1.5, 1, 0.5);
+		const material = new THREE.MeshPhongMaterial({
+			color: 0x4f4f4f,
+			specular: 0xffffff,
+			side: THREE.DoubleSide
+		})
+		
+		const t1 = new THREE.Group();
+
+		const thruster = new THREE.Mesh(geometry, material);
+		const connector = new THREE.Mesh(new THREE.BoxGeometry(1, 4, 3), material);
+		connector.position.setY(2);
+		thruster.position.setY(5.75)
+		t1.add(thruster);
+		t1.add(connector);
+		
+		const lightMaterial = new THREE.MeshStandardMaterial({
+			color: 0x000000,
+			emissive: 0xbfffff,
+			emissiveIntensity: 1,
+			side: THREE.DoubleSide
+		});
+		const lightCircle = new THREE.Mesh(new THREE.CircleGeometry(1.5), lightMaterial)
+		thruster.add(lightCircle);
+
+		return t1;
 	}
 
 	addWings(scene, params) {
