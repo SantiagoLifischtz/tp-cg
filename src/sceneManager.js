@@ -7,6 +7,7 @@ import { buildPenguinWing } from './pieces/wings/penguin';
 import { buildTriangleThruster } from './pieces/thrusters/triangle';
 import { getTubeThruster } from './pieces/thrusters/tube';
 import { buildHangar } from './environment/hangar';
+import { getFuselage } from './pieces/fuselage';
 
 export class SceneManager {
 
@@ -34,6 +35,19 @@ export class SceneManager {
 		// this.addTriangleThrusters(scene);
 		// this.addTubeThrusters(scene);
 		scene.add(buildHangar());
+
+		this.addFuselage(scene);
+	}
+
+	addFuselage(scene) {
+		const material = new THREE.MeshPhongMaterial({
+			color: 0x4f4f4f,
+			specular: 0xffffff
+		})
+
+		const fuselage = getFuselage(material);
+		fuselage.position.setY(5);
+		scene.add(fuselage);
 	}
 
 	addTriangleThrusters(scene) {
@@ -67,8 +81,7 @@ export class SceneManager {
 	addTubeThrusters(scene) {
 		const material = new THREE.MeshPhongMaterial({
 			color: 0x4f4f4f,
-			specular: 0xffffff,
-			side: THREE.DoubleSide
+			specular: 0xffffff
 		})
 
 		scene.add(getTubeThruster(material));
