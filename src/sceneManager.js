@@ -8,10 +8,12 @@ import { buildTriangleThruster } from './pieces/thrusters/triangle';
 import { getTubeThruster } from './pieces/thrusters/tube';
 import { buildHangar } from './environment/hangar';
 import { getFuselage } from './pieces/fuselage';
+import { Claw } from './environment/claw';
 
 export class SceneManager {
 
 	timer = new Timer();
+	claw;
 
 	buildScene(scene, params) {
 		const light = new THREE.DirectionalLight(0xffffff, 3);
@@ -37,6 +39,10 @@ export class SceneManager {
 		scene.add(buildHangar());
 
 		this.addFuselage(scene);
+
+		this.claw = new Claw();
+		this.claw.object.position.setY(25);
+		scene.add(this.claw.object);
 	}
 
 	addFuselage(scene) {
@@ -113,6 +119,11 @@ export class SceneManager {
 
 	animate() {
 		this.timer.update();
-		let dt = this.timer.getDelta();
+		const dt = this.timer.getDelta();
+
+		// const elapsed = this.timer.getElapsed();
+		// const factor = Math.sin(elapsed)
+
+		// this.claw.setExtension(factor*factor);
 	}
 }
