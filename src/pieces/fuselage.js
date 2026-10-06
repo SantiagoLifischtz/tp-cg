@@ -76,6 +76,6 @@ function getMiddleSamplingFunction(middleSize) {
 
 export function getFuselage(material) {
 
-    const geometry = fuselageGeometry(6, new THREE.Vector3(4, 2, 4));
+    const geometry = fuselageGeometry(6, new THREE.Vector3(4, 0, 4));
     return new THREE.Mesh(geometry, material);
 }

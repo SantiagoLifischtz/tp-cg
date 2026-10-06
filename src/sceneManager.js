@@ -43,6 +43,8 @@ export class SceneManager {
 		this.claw = new Claw();
 		this.claw.object.position.setY(25);
 		scene.add(this.claw.object);
+
+		// this.addWings(scene, params);
 	}
 
 	addFuselage(scene) {
@@ -94,27 +96,30 @@ export class SceneManager {
 	}
 
 	addWings(scene, params) {
-		// const length = 4;
+		// const length = 6;
 		// const depth = length * clamp(params.curvature, 0, 1);
-		// const wingGeometry = buildCutterWing(length, 1.5, 0.3, depth);
+		// const wingGeometry = buildCutterWing(length, 3, 0.6, depth);
 
-		const wingGeometry = buildVoxelWing(new THREE.Vector3(1,1,1), params.maxHeightVariation)
+		// const wingGeometry = buildVoxelWing(new THREE.Vector3(1,1,1), params.maxHeightVariation)
 		
-		// const wingGeometry = buildPenguinWing(4, 2, 0.75, params.holeFrequency);
+		const wingGeometry = buildPenguinWing(6, 3, 1, params.holeFrequency);
 		
 		const wingMaterial = new THREE.MeshPhongMaterial({
-			color: 0x0000ff,
+			color: 0x7f7f7f,
 			specular: 0x7f7f7f
 		});
 		
 		const wing = new THREE.Mesh(wingGeometry, wingMaterial)
-		wing.position.setX(1);
+		wing.position.setX(2);
 		scene.add(wing);
 
 		const wing2 = new THREE.Mesh(wingGeometry, wingMaterial);
 		wing2.scale.x *= -1;
-		wing2.position.setX(-1);
+		wing2.position.setX(-2);
 		scene.add(wing2);
+
+		wing.position.setY(5);
+		wing2.position.setY(5);
 	}
 
 	animate() {
@@ -123,7 +128,6 @@ export class SceneManager {
 
 		// const elapsed = this.timer.getElapsed();
 		// const factor = Math.sin(elapsed)
-
-		// this.claw.setExtension(factor*factor);
+		// this.claw.setGrip(factor*factor);
 	}
 }
