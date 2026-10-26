@@ -17,11 +17,12 @@ export function getMinigun(length, radius, barrelLength, material, barrelMateria
     const barrels = new THREE.Group();
     minigun.add(barrels);
 
+    const baseBarrel = new THREE.Mesh(barrelGeometry, barrelMaterial);
     const barrelCenterDistance = 2*barrelRadius;
     for (let i = 0; i < 6; i++) {
         
         const angle = i * Math.PI/3;
-        const barrel = new THREE.Mesh(barrelGeometry, barrelMaterial);
+        const barrel = i > 0 ? baseBarrel.clone() : baseBarrel;
         barrel.position.set(barrelCenterDistance * Math.cos(angle), barrelCenterDistance * Math.sin(angle), 0);
         barrels.add(barrel);
     }
@@ -42,8 +43,8 @@ function getTubeGeometry(length, innerRadius, outerRadius) {
     
     const cover1 = new THREE.RingGeometry(innerRadius, outerRadius);
     const cover2 = new THREE.RingGeometry(innerRadius, outerRadius);
-    cover2.translate(0, length, 0);
     cover2.rotateX(Math.PI);
+    cover2.translate(0, length, 0);
 
     const geometry = BufferGeometryUtils.mergeGeometries([tube, cover1, cover2]);
     geometry.rotateX(Math.PI/2);
