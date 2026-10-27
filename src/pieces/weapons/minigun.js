@@ -4,23 +4,27 @@ import { Piece } from '../piece.js';
 
 export class Minigun extends Piece {
 
+    barrels;
+
     constructor(length, radius, barrelLength, material, barrelMaterial) {
         super(
             { point: new THREE.Vector3(0, -radius, length/2), direction: new THREE.Vector3(0, -1, 0) },
             { point: new THREE.Vector3(0, radius, length/2), direction: new THREE.Vector3(0, -1, 0), grip: 0.5 }
         );
 
-        const width = 0.5;
-        const coverGeometry = getTubeGeometry(length, Math.min(radius-width, 0), radius);
+        const width = radius/5;
+        const innerRadius = Math.max(radius-width, 0);
+        const coverGeometry = getTubeGeometry(length, innerRadius, radius);
         const cover = new THREE.Mesh(coverGeometry, material);
         this.object.add(cover);
 
-        const barrelRadius = radius/3;
-        const barrelWidth = 0.1;
-        const barrelGeometry = getTubeGeometry(barrelLength+length, Math.min(barrelRadius-barrelWidth, 0), barrelRadius);
+        const barrelRadius = innerRadius/3;
+        const barrelWidth = width/3;
+        const barrelGeometry = getTubeGeometry(barrelLength+length, Math.max(barrelRadius-barrelWidth, 0), barrelRadius);
 
         const barrels = new THREE.Group();
         this.object.add(barrels);
+        this.barrels = barrels;
 
         const baseBarrel = new THREE.Mesh(barrelGeometry, barrelMaterial);
         const barrelCenterDistance = 2*barrelRadius;
@@ -31,6 +35,19 @@ export class Minigun extends Piece {
             barrel.position.set(barrelCenterDistance * Math.cos(angle), barrelCenterDistance * Math.sin(angle), 0);
             barrels.add(barrel);
         }
+
+        const backCover = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 32, Math.PI, Math.PI), material);
+        backCover.position.setZ(1e-3);
+        backCover.scale.setZ(0.5);
+
+        this.object.add(backCover);
+
+        const backCircle = new THREE.Mesh(new THREE.CircleGeometry(radius-1e-4), new THREE.MeshBasicMaterial({color: 0x000000}));
+        this.object.add(backCircle);
+    }
+
+    setBarrelRotation(angle) {
+        this.barrels.rotation.set(0,0,angle);
     }
 }
 
@@ -43,12 +60,14 @@ function getTubeGeometry(length, innerRadius, outerRadius) {
         .lineTo(innerRadius, length)
         .closePath();
 
-    const tube = new THREE.LatheGeometry(shape.extractPoints(30).shape, 20);
+    const tube = new THREE.LatheGeometry(shape.extractPoints(32).shape, 64);
     
     const cover1 = new THREE.RingGeometry(innerRadius, outerRadius);
     const cover2 = new THREE.RingGeometry(innerRadius, outerRadius);
-    cover2.rotateX(Math.PI);
-    cover2.translate(0, length, 0);
+    cover1.rotateX(Math.PI/2);
+    cover1.translate(0, -1e-4, 0);
+    cover2.rotateX(-Math.PI/2);
+    cover2.translate(0, length+1e-4, 0);
 
     const geometry = BufferGeometryUtils.mergeGeometries([tube, cover1, cover2]);
     geometry.rotateX(Math.PI/2);

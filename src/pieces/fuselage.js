@@ -24,8 +24,8 @@ export class Fuselage extends Piece {
                 ['triangleTop', { point: new THREE.Vector3(0, (halfHeight+radius)*0.75, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
                 ['gravitationalLeft', { point: new THREE.Vector3(-sideX, -sideY, wingZ), direction: new THREE.Vector3(0, 1, 0) }],
                 ['gravitationalRight', { point: new THREE.Vector3(sideX, -sideY, wingZ), direction: new THREE.Vector3(0, 1, 0) }],
-                ['weaponLeft', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(0, -1, 0) }],
-                ['weaponRight', { point: new THREE.Vector3(sideX, sideY, weaponZ), direction: new THREE.Vector3(0, -1, 0) }],
+                ['weaponLeft', { point: new THREE.Vector3(sideX, sideY, weaponZ), direction: new THREE.Vector3(0, -1, 0) }],
+                ['weaponRight', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(0, -1, 0) }],
             ])
         );
         this.object.add(new THREE.Mesh(createGeometry(backLength, middleSize), material));

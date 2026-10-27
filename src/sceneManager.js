@@ -9,11 +9,11 @@ import { TubeThruster } from './pieces/thrusters/tube.js';
 import { buildHangar } from './environment/hangar';
 import { Fuselage } from './pieces/fuselage.js';
 import { Claw } from './environment/claw';
+import { Minigun } from './pieces/weapons/minigun.js'
 
 export class SceneManager {
 
 	timer = new Timer();
-	claw;
 
 	buildScene(scene, params) {
 		const light = new THREE.DirectionalLight(0xffffff, 3);
@@ -36,7 +36,7 @@ export class SceneManager {
 		this.addFuselage(scene);
 
 		// this.addWings(scene, params);
-		this.addTriangleThrusters(scene);
+		this.addTriangleThrusters();
 		// this.addTubeThrusters(scene);
 		scene.add(buildHangar());
 
@@ -44,17 +44,9 @@ export class SceneManager {
 		this.claw.object.position.setY(25);
 		scene.add(this.claw.object);
 
-		const pos = new THREE.Vector3(8,15,5);
-		this.claw.instantGrab(pos, new THREE.Vector3(0,-1,-1), 0.8)
-		const cube = new THREE.Mesh(new THREE.BoxGeometry(1,1,1));
-		cube.position.set(pos.x, pos.y, pos.z);
-		scene.add(cube);
-
-		this.claw.wrist.attach(cube);
-
-		this.claw.instantGrab(new THREE.Vector3(0, 10, 0), new THREE.Vector3(1, 0, 0), 0.8)
-
 		// this.addWings(scene, params);
+
+		this.addMinigun();
 	}
 
 	addFuselage(scene) {
@@ -76,7 +68,7 @@ export class SceneManager {
 		scene.add(this.fuselage.object);
 	}
 
-	addTriangleThrusters(scene) {
+	addTriangleThrusters() {
 		
 		const material = new THREE.MeshPhongMaterial({
 			color: 0x3f3f3f,
@@ -128,12 +120,20 @@ export class SceneManager {
 		});
 	}
 
+	addMinigun() {
+		const mat = new THREE.MeshPhongMaterial({
+			color: 0x4f4f7f
+		})
+		this.minigun = new Minigun(2, 0.5, 2, mat, mat);
+		this.minigun.attach(this.fuselage, "weaponLeft");
+	}
+
 	animate() {
 		this.timer.update();
 		const dt = this.timer.getDelta();
 
 		const elapsed = this.timer.getElapsed();
 
-		//this.claw.rotateToGrab(new THREE.Vector3(Math.cos(elapsed), 0, Math.sin(elapsed)))
+		this.minigun.setBarrelRotation(elapsed*10);
 	}
 }
