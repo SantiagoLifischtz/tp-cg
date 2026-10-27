@@ -9,9 +9,9 @@ export class Fuselage extends Piece {
         const halfHeight = middleSize.y/2;
         const backZ = -(backLength+middleSize.z+radius)/2;
         const wingZ = backZ + backLength;
-        const sideX = radius/2;
+        const sideX = radius*0.85;
         const sideY = halfHeight + Math.sqrt(radius*radius-sideX*sideX);
-        const weaponZ = backZ + backLength*0.75;
+        const weaponZ = backZ + backLength;
 
         super(
             null,
@@ -22,10 +22,8 @@ export class Fuselage extends Piece {
                 ['triangleBottom', { point: new THREE.Vector3(0, -(halfHeight+radius)*0.65, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
                 ['triangleMiddle', { point: new THREE.Vector3(0, (halfHeight+radius)*0.1, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
                 ['triangleTop', { point: new THREE.Vector3(0, (halfHeight+radius)*0.75, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
-                ['gravitationalLeft', { point: new THREE.Vector3(-sideX, -sideY, wingZ), direction: new THREE.Vector3(0, 1, 0) }],
-                ['gravitationalRight', { point: new THREE.Vector3(sideX, -sideY, wingZ), direction: new THREE.Vector3(0, 1, 0) }],
-                ['weaponLeft', { point: new THREE.Vector3(sideX, sideY, weaponZ), direction: new THREE.Vector3(0, -1, 0) }],
-                ['weaponRight', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(0, -1, 0) }],
+                ['weaponLeft', { point: new THREE.Vector3(sideX, sideY, weaponZ), direction: new THREE.Vector3(-sideX, -sideY, 0) }],
+                ['weaponRight', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(sideX, -sideY, 0) }],
             ])
         );
         this.object.add(new THREE.Mesh(createGeometry(backLength, middleSize), material));
@@ -33,6 +31,28 @@ export class Fuselage extends Piece {
         const windshield = getWindshield(middleSize, windshieldMaterial);
         windshield.position.setZ(backZ+backLength);
         this.object.add(windshield);
+
+        const landingGear = new THREE.Group();
+
+        const legSize = middleSize.x/3;
+        const legY = -halfHeight-radius-legSize/4;
+        const parallelepiped = parallelepipedGeometry(legSize, 2*legSize, legSize, 0, -1);
+
+        const frontLeg = new THREE.Mesh(parallelepiped, material);
+        frontLeg.position.set(0, legY, backZ+backLength+middleSize.z);
+
+        const leftBackLeg = frontLeg.clone();
+        leftBackLeg.position.set(middleSize.x/3, legY, backZ+backLength*0.2);
+        leftBackLeg.rotation.set(0, Math.PI/2, 0);
+
+        const rightBackLeg = frontLeg.clone();
+        rightBackLeg.position.set(-middleSize.x/3, legY, backZ+backLength*0.2);
+        rightBackLeg.rotation.set(0, -Math.PI/2, 0);
+        
+        landingGear.add(frontLeg).add(leftBackLeg).add(rightBackLeg);
+        this.object.add(landingGear);
+
+        this.landingGear = landingGear;
     }
 }
 
@@ -148,4 +168,23 @@ function getWindshieldSamplingFunction(middleSize) {
             target.set(shapePos.x, y, shapePos.y);
         }
     }
+}
+
+function parallelepipedGeometry(x, y, z, shearX, shearZ) {
+    
+    const geometry = new THREE.BoxGeometry(x, y, z);
+    const positions = geometry.attributes.position;
+
+    for (let i = 0; i < positions.count; i++) {
+        const x = positions.getX(i);
+        const y = positions.getY(i);
+        const z = positions.getZ(i);
+
+        positions.setXYZ(i, x+y*shearX, y, z+y*shearZ);
+    }
+
+    positions.needsUpdate = true;
+    geometry.computeVertexNormals();
+
+    return geometry;
 }

@@ -30,9 +30,6 @@ export class SceneManager {
 		const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff);
 		scene.add(hemiLight);
 
-		const axes = new THREE.AxesHelper(3);
-		scene.add(axes);
-
 		this.addFuselage(scene);
 
 		// this.addWings(scene, params);
@@ -47,6 +44,8 @@ export class SceneManager {
 		// this.addWings(scene, params);
 
 		this.addMinigun();
+
+		this.fuselage.addAttachHelpers();
 	}
 
 	addFuselage(scene) {
@@ -122,7 +121,7 @@ export class SceneManager {
 
 	addMinigun() {
 		const mat = new THREE.MeshPhongMaterial({
-			color: 0x4f4f7f
+			color: 0x4f5f4f
 		})
 		this.minigun = new Minigun(2, 0.5, 2, mat, mat);
 		this.minigun.attach(this.fuselage, "weaponLeft");
@@ -134,6 +133,6 @@ export class SceneManager {
 
 		const elapsed = this.timer.getElapsed();
 
-		this.minigun.setBarrelRotation(elapsed*10);
+		// this.minigun.setBarrelRotation(elapsed*10);
 	}
 }

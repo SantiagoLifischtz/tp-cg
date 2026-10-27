@@ -92,6 +92,17 @@ export class Piece {
         const matrix = rotationMatrix.scale(scale).setPosition(position);
         return { position, rotation, scale, matrix };
     }
+
+    addAttachHelpers() {
+        if (this.addedHelpers) return;
+        for (const port of this.attachmentPorts.values()) {
+            const helper = new THREE.AxesHelper(1);
+            helper.lookAt(port.direction);
+            helper.position.set(port.point.x, port.point.y, port.point.z);
+            this.object.add(helper);
+        }
+        this.addedHelpers = true;
+    }
 }
 
 function getRotationMatrix(matrix) {
