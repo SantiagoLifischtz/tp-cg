@@ -1,6 +1,32 @@
 import * as THREE from 'three';
+import { Piece } from '../piece.js';
 
-export function buildTubeThruster(length, backRadius, middleRadius, frontRadius, width) {
+export class TubeThruster extends Piece {
+
+    constructor(length, backRadius, middleRadius, frontRadius, width, material, lightMaterial) {
+        const tubeHeight = length + middleRadius + width/2;
+        super(
+            { point: new THREE.Vector3(), direction: new THREE.Vector3(0, -1, 0) },
+            {
+                point: new THREE.Vector3(0, tubeHeight+middleRadius+width, 0),
+                direction: new THREE.Vector3(0, -1, 0),
+                grip: 0.3,
+            }
+        );
+
+        const geometry = createGeometry(length, backRadius, middleRadius, frontRadius, width);
+        const tube = new THREE.Mesh(geometry, material);
+        const connector = new THREE.Mesh(new THREE.BoxGeometry(2*width, length, 0.75*length), material);
+        connector.position.setY(length/2);
+        tube.position.setY(tubeHeight);
+        this.object.add(tube, connector);
+
+        const lightCircle = new THREE.Mesh(new THREE.CircleGeometry(middleRadius), lightMaterial);
+        tube.add(lightCircle);
+    }
+}
+
+function createGeometry(length, backRadius, middleRadius, frontRadius, width) {
 
     const shape = new THREE.Shape()
         .moveTo(frontRadius, length)
@@ -14,28 +40,4 @@ export function buildTubeThruster(length, backRadius, middleRadius, frontRadius,
     const geometry = new THREE.LatheGeometry(shape.extractPoints(30).shape, 50);
     geometry.rotateX(Math.PI/2);
     return geometry;
-}
-
-export function getTubeThruster(material) {
-    const geometry = buildTubeThruster(4, 2, 1.5, 1, 0.5);
-    
-    const thruster = new THREE.Group();
-
-    const tube = new THREE.Mesh(geometry, material);
-    const connector = new THREE.Mesh(new THREE.BoxGeometry(1, 4, 3), material);
-    connector.position.setY(2);
-    tube.position.setY(5.75)
-    thruster.add(tube);
-    thruster.add(connector);
-    
-    const lightMaterial = new THREE.MeshStandardMaterial({
-        color: 0x000000,
-        emissive: 0xbfffff,
-        emissiveIntensity: 1,
-        side: THREE.DoubleSide
-    });
-    const lightCircle = new THREE.Mesh(new THREE.CircleGeometry(1.5), lightMaterial)
-    tube.add(lightCircle);
-
-    return thruster;
 }

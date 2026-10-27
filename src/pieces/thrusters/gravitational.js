@@ -1,6 +1,23 @@
 import * as THREE from 'three';
+import { Piece } from '../piece.js';
 
-export function buildGravThruster(smallRadius, smallHeight, bigRadius, bigHeight, width) {
+export class GravitationalThruster extends Piece {
+
+    constructor(smallRadius, smallHeight, bigRadius, bigHeight, width, material) {
+        super(
+            { point: new THREE.Vector3(), direction: new THREE.Vector3(0, 1, 0) },
+            {
+                point: new THREE.Vector3(smallRadius-width/2, 0, 0),
+                direction: new THREE.Vector3(0, -1, 0),
+                grip: 0.5,
+            }
+        );
+        const geometry = createGeometry(smallRadius, smallHeight, bigRadius, bigHeight, width);
+        this.object.add(new THREE.Mesh(geometry, material));
+    }
+}
+
+function createGeometry(smallRadius, smallHeight, bigRadius, bigHeight, width) {
 
     bigRadius = Math.max(bigRadius, smallRadius + width);
     bigHeight = Math.max(bigHeight, width);

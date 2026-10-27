@@ -6,7 +6,7 @@ const boxHeight = 2;
 const maxSize = 2;
 const minSize = 1.5;
 
-const forearmSize = new THREE.Vector3(0.5, 3, 0.8);
+const forearmSize = new THREE.Vector3(0.5, 5, 0.8);
 
 export class Claw {
 
@@ -64,7 +64,7 @@ export class Claw {
         this.elbow = ball1;
         this.wrist = ball2;
 
-        this.setExtension(0.5);
+        this.setExtension(1);
     }
 
     buildHand(material) {

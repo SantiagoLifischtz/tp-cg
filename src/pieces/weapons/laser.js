@@ -1,14 +1,22 @@
 import * as THREE from 'three';
 import { ParametricGeometry } from 'three/examples/jsm/Addons.js';
+import { Piece } from '../piece.js';
 
-export function getLaser(radius, length, material) {
+export class Laser extends Piece {
 
-    const barrelLength = length-2*radius;
+    constructor(radius, length, material) {
+        const barrelLength = length-2*radius;
+        const mountZ = radius + barrelLength/4;
+        super(
+            { point: new THREE.Vector3(0, -radius, mountZ), direction: new THREE.Vector3(0, -1, 0) },
+            { point: new THREE.Vector3(0, radius, mountZ), direction: new THREE.Vector3(0, -1, 0), grip: 0.5 }
+        );
 
-    const func = getSamplingFunction(radius, barrelLength/2, barrelLength/2);
-    const geometry = new ParametricGeometry(func, 50, 50);
+        const func = getSamplingFunction(radius, barrelLength/2, barrelLength/2);
+        const geometry = new ParametricGeometry(func, 50, 50);
 
-    return new THREE.Mesh(geometry, material);
+        this.object.add(new THREE.Mesh(geometry, material));
+    }
 }
 
 function getSamplingFunction(radius, diamondLength, tubeLength) {

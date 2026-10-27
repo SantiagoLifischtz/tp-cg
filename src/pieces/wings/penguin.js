@@ -1,8 +1,35 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { clamp } from 'three/src/math/MathUtils.js';
+import { Piece } from '../piece.js';
 
-export function buildPenguinWing(length, width, height, frequency) {
+export class PenguinWing extends Piece {
+
+    constructor(length, width, height, frequency, material) {
+        const { geometry, sample } = createWing(length, width, height, frequency);
+        const top = new THREE.Vector3();
+        const weapon = new THREE.Vector3();
+        const grabbing = new THREE.Vector3();
+        sample(0.125, 0.45, top);
+        sample(0.125, 0.65, weapon);
+        sample(0.125, 0.85, grabbing);
+        const bottom = top.clone();
+        bottom.y *= -1;
+
+        super(
+            { point: new THREE.Vector3(), direction: new THREE.Vector3(-1, 0, 0) },
+            { point: grabbing, direction: new THREE.Vector3(0, -1, 0), grip: 0.8 },
+            new Map([
+                ['thrusterTop', { point: top, direction: new THREE.Vector3(0, 1, 0) }],
+                ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, -1, 0) }],
+                ['weapon', { point: weapon, direction: new THREE.Vector3(0, 1, 0) }],
+            ])
+        );
+        this.object.add(new THREE.Mesh(geometry, material));
+    }
+}
+
+function createWing(length, width, height, frequency) {
 
     height /= 2;
     width /= 2;
@@ -14,7 +41,7 @@ export function buildPenguinWing(length, width, height, frequency) {
     const parametric = new ParametricGeometry(func, 100, 100);
     const cover = getCoverGeometry(width, height, squish, middleHeightFactor);
 
-    return BufferGeometryUtils.mergeGeometries([parametric, cover])
+    return { geometry: BufferGeometryUtils.mergeGeometries([parametric, cover]), sample: func };
 }
 
 

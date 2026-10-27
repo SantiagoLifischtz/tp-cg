@@ -1,8 +1,40 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
+import { Piece } from './piece.js';
 
-export function fuselageGeometry(backLength, middleSize) {
+export class Fuselage extends Piece {
 
+    constructor(backLength, middleSize, material) {
+        const radius = middleSize.x/2;
+        const halfHeight = middleSize.y/2;
+        const backZ = -(backLength+middleSize.z+radius)/2;
+        const wingZ = backZ + backLength;
+        const sideX = radius/2;
+        const sideY = halfHeight + Math.sqrt(radius*radius-sideX*sideX);
+        const weaponZ = backZ + backLength*0.75;
+
+        super(
+            null,
+            null,
+            new Map([
+                ['wingLeft', { point: new THREE.Vector3(-radius, 0, wingZ), direction: new THREE.Vector3(-1, 0, 0) }],
+                ['wingRight', { point: new THREE.Vector3(radius, 0, wingZ), direction: new THREE.Vector3(1, 0, 0) }],
+                ['triangleBottom', { point: new THREE.Vector3(0, 0, backZ), direction: new THREE.Vector3(0, 0, -1) }],
+                ['triangleMiddle', { point: new THREE.Vector3(0, (halfHeight+radius)*0.4, backZ), direction: new THREE.Vector3(0, 0, -1) }],
+                ['triangleTop', { point: new THREE.Vector3(0, (halfHeight+radius)*0.75, backZ), direction: new THREE.Vector3(0, 0, -1) }],
+                ['gravitationalLeft', { point: new THREE.Vector3(-sideX, -sideY, wingZ), direction: new THREE.Vector3(0, -1, 0) }],
+                ['gravitationalRight', { point: new THREE.Vector3(sideX, -sideY, wingZ), direction: new THREE.Vector3(0, -1, 0) }],
+                ['weaponLeft', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(0, 1, 0) }],
+                ['weaponRight', { point: new THREE.Vector3(sideX, sideY, weaponZ), direction: new THREE.Vector3(0, 1, 0) }],
+            ])
+        );
+        this.object.add(new THREE.Mesh(createGeometry(backLength, middleSize), material));
+    }
+}
+
+function createGeometry(backLength, middleSize) {
+
+    middleSize = middleSize.clone();
     middleSize.x /= 2;
     middleSize.y /= 2;
     
@@ -72,10 +104,4 @@ function getMiddleSamplingFunction(middleSize) {
         const shapePos = middleShape.getPointAt(u);
         target.set(shapePos.x, shapePos.y, v*middleSize.z)
     }
-}
-
-export function getFuselage(material) {
-
-    const geometry = fuselageGeometry(6, new THREE.Vector3(4, 0, 4));
-    return new THREE.Mesh(geometry, material);
 }

@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { Timer } from 'three/addons/misc/Timer.js';
-import { buildCutterWing } from './pieces/wings/cutter';
+import { CutterWing } from './pieces/wings/cutter.js';
 import { clamp } from 'three/src/math/MathUtils.js';
-import { buildVoxelWing } from './pieces/wings/voxel';
-import { buildPenguinWing } from './pieces/wings/penguin';
-import { buildTriangleThruster } from './pieces/thrusters/triangle';
-import { getTubeThruster } from './pieces/thrusters/tube';
+import { VoxelWing } from './pieces/wings/voxel.js';
+import { PenguinWing } from './pieces/wings/penguin.js';
+import { TriangleThruster } from './pieces/thrusters/triangle.js';
+import { TubeThruster } from './pieces/thrusters/tube.js';
 import { buildHangar } from './environment/hangar';
-import { getFuselage } from './pieces/fuselage';
+import { Fuselage } from './pieces/fuselage.js';
 import { Claw } from './environment/claw';
 
 export class SceneManager {
@@ -53,37 +53,26 @@ export class SceneManager {
 			specular: 0xffffff
 		})
 
-		const fuselage = getFuselage(material);
-		fuselage.position.setY(5);
-		scene.add(fuselage);
+		this.fuselage = new Fuselage(6, new THREE.Vector3(4, 0, 4), material);
+		this.fuselage.object.position.setY(5);
+		scene.add(this.fuselage.object);
 	}
 
 	addTriangleThrusters(scene) {
 		
-		const thrusterGeometry = buildTriangleThruster(1, 0.8, 0.8, 0.3);
 		const material = new THREE.MeshPhongMaterial({
 			color: 0x3f3f3f,
 			specular: 0xffffff,
 			side: THREE.DoubleSide
 		})
 
-		const thrusters = new THREE.Group();
-
-		const thruster1 = new THREE.Mesh(thrusterGeometry, material);
-		
-		const thruster2 = thruster1.clone();
-		thruster2.position.setY(0.8);
-		thruster2.scale.multiplyScalar(0.8);
-		
-		const thruster3 = thruster1.clone();
-		thruster3.position.setY(1.5);
-		thruster3.scale.multiplyScalar(0.64);
-
-		thrusters.add(thruster1);
-		thrusters.add(thruster2);
-		thrusters.add(thruster3);
-
-		scene.add(thrusters);
+		this.triangleThrusters = [0, 0.8, 1.5].map((height, index) => {
+			const scale = 0.8**index;
+			const thruster = new TriangleThruster(scale, 0.8*scale, 0.8*scale, 0.3, material);
+			thruster.object.position.setY(height);
+			scene.add(thruster.object);
+			return thruster;
+		});
 	}
 
 	addTubeThrusters(scene) {
@@ -92,34 +81,33 @@ export class SceneManager {
 			specular: 0xffffff
 		})
 
-		scene.add(getTubeThruster(material));
+		const lightMaterial = new THREE.MeshStandardMaterial({
+			color: 0x000000,
+			emissive: 0xbfffff,
+			emissiveIntensity: 1,
+			side: THREE.DoubleSide
+		});
+		this.tubeThruster = new TubeThruster(4, 2, 1.5, 1, 0.5, material, lightMaterial);
+		scene.add(this.tubeThruster.object);
 	}
 
 	addWings(scene, params) {
-		// const length = 6;
-		// const depth = length * clamp(params.curvature, 0, 1);
-		// const wingGeometry = buildCutterWing(length, 3, 0.6, depth);
-
-		// const wingGeometry = buildVoxelWing(new THREE.Vector3(1,1,1), params.maxHeightVariation)
-		
-		const wingGeometry = buildPenguinWing(6, 3, 1, params.holeFrequency);
-		
 		const wingMaterial = new THREE.MeshPhongMaterial({
 			color: 0x7f7f7f,
 			specular: 0x7f7f7f
 		});
 		
-		const wing = new THREE.Mesh(wingGeometry, wingMaterial)
-		wing.position.setX(2);
-		scene.add(wing);
+		// const createWing = () => new CutterWing(6, 3, 0.6, 6*clamp(params.curvature, 0, 1), wingMaterial);
+		// const createWing = () => new VoxelWing(new THREE.Vector3(1, 1, 1), params.maxHeightVariation, 0, 0, wingMaterial);
+		const createWing = () => new PenguinWing(6, 3, 1, params.holeFrequency, wingMaterial);
 
-		const wing2 = new THREE.Mesh(wingGeometry, wingMaterial);
-		wing2.scale.x *= -1;
-		wing2.position.setX(-2);
-		scene.add(wing2);
-
-		wing.position.setY(5);
-		wing2.position.setY(5);
+		this.wings = [createWing(), createWing()];
+		this.wings.forEach((wing, index) => {
+			const side = index === 0 ? 1 : -1;
+			wing.object.scale.x = side;
+			wing.object.position.set(2*side, 5, 0);
+			scene.add(wing.object);
+		});
 	}
 
 	animate() {

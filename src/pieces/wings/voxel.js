@@ -1,10 +1,44 @@
 import * as THREE from 'three'
 import { BufferGeometryUtils } from 'three/examples/jsm/Addons.js';
 import { seededRandom } from 'three/src/math/MathUtils.js';
+import { Piece } from '../piece.js';
 
 let randomSeed = Math.random()*0xFFFFFFFF;
 
-export function buildVoxelWing(cubeScale, yVariation, xSeparation = 0, zSeparation = 0) {
+export class VoxelWing extends Piece {
+
+    constructor(cubeScale, yVariation, xSeparation = 0, zSeparation = 0, material) {
+        const { geometry, centers } = createWing(cubeScale, yVariation, xSeparation, zSeparation);
+        // Pick actual cubes so ports and the grip follow their randomized height.
+        const root = centers.get('0,0').clone();
+        root.x -= cubeScale.x/2;
+        const top = centers.get('3,3').clone();
+        top.y += cubeScale.y/2;
+        const bottom = centers.get('3,3').clone();
+        bottom.y -= cubeScale.y/2;
+        const weapon = centers.get('4,3').clone();
+        weapon.y += cubeScale.y/2;
+        const grabbing = centers.get('6,3').clone();
+        grabbing.y += cubeScale.y/2;
+
+        super(
+            { point: root, direction: new THREE.Vector3(-1, 0, 0) },
+            { point: grabbing, direction: new THREE.Vector3(0, -1, 0), grip: 0.5 },
+            new Map([
+                ['thrusterTop', { point: top, direction: new THREE.Vector3(0, 1, 0) }],
+                ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, -1, 0) }],
+                ['weapon', { point: weapon, direction: new THREE.Vector3(0, 1, 0) }],
+            ])
+        );
+        this.object.add(new THREE.Mesh(geometry, material));
+    }
+
+    static setSeed(seed) {
+        randomSeed = seed;
+    }
+}
+
+function createWing(cubeScale, yVariation, xSeparation, zSeparation) {
     
     seededRandom(randomSeed);
 
@@ -18,12 +52,14 @@ export function buildVoxelWing(cubeScale, yVariation, xSeparation = 0, zSeparati
     ];
 
     const cubes = [];
+    const centers = new Map();
 
     for (let i = 0; i < bitmaps.length; i++) {
         let bitmap = bitmaps[i];
 
         let x = cubeScale.x/2;
         let z = (cubeScale.z + zSeparation) * -i;
+        let column = 0;
 
         while(bitmap > 0) {
 
@@ -32,16 +68,14 @@ export function buildVoxelWing(cubeScale, yVariation, xSeparation = 0, zSeparati
                 const cube = new THREE.BoxGeometry(cubeScale.x, cubeScale.y, cubeScale.z)
                 cube.translate(x, y, z);
                 cubes.push(cube);
+                centers.set(`${column},${i}`, new THREE.Vector3(x, y, z));
             }
 
-            bitmap /= 2;
+            bitmap >>>= 1;
             x += cubeScale.x + xSeparation;
+            column++;
         }
     }
 
-    return BufferGeometryUtils.mergeGeometries(cubes);
-}
-
-export function setVoxelSeed(seed) {
-    randomSeed = seed;
+    return { geometry: BufferGeometryUtils.mergeGeometries(cubes), centers };
 }

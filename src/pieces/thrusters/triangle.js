@@ -1,7 +1,23 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
+import { Piece } from '../piece.js';
 
-export function buildTriangleThruster(length, width, height, startScale) {
+export class TriangleThruster extends Piece {
+
+    constructor(length, width, height, startScale, material) {
+        super(
+            { point: new THREE.Vector3(), direction: new THREE.Vector3(0, 0, 1) },
+            {
+                point: new THREE.Vector3(0, height*(1+startScale)/4, -length/2),
+                direction: new THREE.Vector3(0, -1, 0),
+                grip: 0.6,
+            }
+        );
+        this.object.add(new THREE.Mesh(createGeometry(length, width, height, startScale), material));
+    }
+}
+
+function createGeometry(length, width, height, startScale) {
     
     width /= 2;
     height /= 2;

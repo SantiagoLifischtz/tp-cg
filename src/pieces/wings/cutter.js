@@ -1,8 +1,35 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { lerp } from 'three/src/math/MathUtils.js';
+import { Piece } from '../piece.js';
 
-export function buildCutterWing(length, width, height, depth) {
+export class CutterWing extends Piece {
+
+    constructor(length, width, height, depth, material) {
+        const { geometry, sample } = createWing(length, width, height, depth);
+        const top = new THREE.Vector3();
+        const weapon = new THREE.Vector3();
+        const grabbing = new THREE.Vector3();
+        sample(0, 0.45, top);
+        sample(0, 0.65, weapon);
+        sample(0, 0.85, grabbing);
+        const bottom = top.clone();
+        bottom.y *= -1;
+
+        super(
+            { point: new THREE.Vector3(), direction: new THREE.Vector3(-1, 0, 0) },
+            { point: grabbing, direction: new THREE.Vector3(0, -1, 0), grip: 0.85 },
+            new Map([
+                ['thrusterTop', { point: top, direction: new THREE.Vector3(0, 1, 0) }],
+                ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, -1, 0) }],
+                ['weapon', { point: weapon, direction: new THREE.Vector3(0, 1, 0) }],
+            ])
+        );
+        this.object.add(new THREE.Mesh(geometry, material));
+    }
+}
+
+function createWing(length, width, height, depth) {
 
     const profileShape = new THREE.Shape()
         .moveTo(-width/2, height/2)
@@ -15,7 +42,7 @@ export function buildCutterWing(length, width, height, depth) {
 
     const parametric = new ParametricGeometry(func, 50, 50);
     const cover = new THREE.ShapeGeometry(profileShape, 50).rotateY(-Math.PI/2);
-    return BufferGeometryUtils.mergeGeometries([parametric, cover]);
+    return { geometry: BufferGeometryUtils.mergeGeometries([parametric, cover]), sample: func };
 }
 
 function getSamplingFunction(length, width, profileShape, depth) {
