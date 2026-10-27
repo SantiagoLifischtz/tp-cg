@@ -122,8 +122,17 @@ export class SceneManager {
 		this.timer.update();
 		const dt = this.timer.getDelta();
 
-		// const elapsed = this.timer.getElapsed();
-		// const factor = Math.sin(elapsed)
-		// this.claw.setGrip(factor*factor);
+		const elapsed = this.timer.getElapsed();
+		const grip = Math.sin(3*freqs[0]*elapsed+phases[0])**2;
+		const x = Math.sin(freqs[1]*elapsed+phases[1]);
+		const z = Math.sin(freqs[2]*elapsed+phases[2]);
+		const extension = Math.sin(freqs[3]*elapsed+phases[3])**2;
+
+		this.claw.setGrip(grip);
+		this.claw.setPosition(x*12, z*14.5);
+		this.claw.setExtension(extension*0.8);
 	}
 }
+
+const phases = [0,0,0,0].map((v,i) => Math.random()*Math.PI);
+const freqs = [0,0,0,0].map((v,i) => Math.random()*2+1);

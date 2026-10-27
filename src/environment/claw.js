@@ -11,6 +11,9 @@ const forearmSize = new THREE.Vector3(0.5, 5, 0.8);
 export class Claw {
 
     object;
+
+    centerRail;
+    arm;
     boxes = [];
     elbow;
     wrist;
@@ -27,8 +30,14 @@ export class Claw {
             metalness: 1,
         })
 
+        const rails = this.buildRails(armMaterial);
+        this.object.add(rails.group);
+
         const arm = new THREE.Group();
-        this.object.add(arm);
+        rails.centerRail.add(arm);
+
+        this.arm = arm;
+        this.centerRail = rails.centerRail;
 
         for (let i = 0; i < boxCount; i++) {
             
@@ -65,6 +74,40 @@ export class Claw {
         this.wrist = ball2;
 
         this.setExtension(0);
+    }
+
+    buildRails(material) {
+
+        const rails = new THREE.Group();
+
+        const leftRail = new THREE.Group();
+        const bottomBox = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 30), material);
+        bottomBox.position.setY(-1);
+        leftRail.add(bottomBox);
+
+        const topBox = bottomBox.clone();
+        topBox.position.setY(1);
+        leftRail.add(topBox);
+
+        const rightRail = leftRail.clone();
+
+        const middleBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 30), material);
+        middleBox.position.setX(0.75);
+        leftRail.add(middleBox);
+        
+        const middleBox2 = middleBox.clone();
+        middleBox2.position.setX(-0.75);
+        rightRail.add(middleBox2);
+
+        leftRail.position.setX(15);
+        rightRail.position.setX(-15);
+
+        rails.add(leftRail).add(rightRail);
+
+        const centerRail = new THREE.Mesh(new THREE.BoxGeometry(30, 1, 1), material);
+        rails.add(centerRail);
+
+        return {group: rails, centerRail: centerRail};
     }
 
     buildHand(material) {
@@ -106,5 +149,10 @@ export class Claw {
 
         this.finger1.setRotationFromEuler(new THREE.Euler(angle, 0, 0));
         this.finger2.setRotationFromEuler(new THREE.Euler(-angle, Math.PI, 0));
+    }
+
+    setPosition(x,z) {
+        this.arm.position.setX(x);
+        this.centerRail.position.setZ(z);
     }
 }
