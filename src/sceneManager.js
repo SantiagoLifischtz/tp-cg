@@ -33,12 +33,12 @@ export class SceneManager {
 		const axes = new THREE.AxesHelper(3);
 		scene.add(axes);
 
+		this.addFuselage(scene);
+
 		// this.addWings(scene, params);
-		// this.addTriangleThrusters(scene);
+		this.addTriangleThrusters(scene);
 		// this.addTubeThrusters(scene);
 		scene.add(buildHangar());
-
-		this.addFuselage(scene);
 
 		this.claw = new Claw();
 		this.claw.object.position.setY(25);
@@ -66,11 +66,11 @@ export class SceneManager {
 			side: THREE.DoubleSide
 		})
 
-		this.triangleThrusters = [0, 0.8, 1.5].map((height, index) => {
-			const scale = 0.8**index;
+		this.triangleThrusters = [0, 1.6, 3].map((height, index) => {
+			const scale = 2*0.8**index;
 			const thruster = new TriangleThruster(scale, 0.8*scale, 0.8*scale, 0.3, material);
-			thruster.object.position.setY(height);
-			scene.add(thruster.object);
+			// Test attach, remove later
+			thruster.attach(this.fuselage, "triangle"+["Bottom","Middle","Top"].at(index));
 			return thruster;
 		});
 	}

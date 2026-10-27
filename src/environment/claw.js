@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp } from 'three/src/math/MathUtils.js';
 
-const boxCount = 5;
+const boxCount = 10;
 const boxHeight = 2;
 const maxSize = 2;
 const minSize = 1.5;
@@ -64,7 +64,7 @@ export class Claw {
         this.elbow = ball1;
         this.wrist = ball2;
 
-        this.setExtension(1);
+        this.setExtension(0);
     }
 
     buildHand(material) {

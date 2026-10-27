@@ -19,9 +19,9 @@ export class Fuselage extends Piece {
             new Map([
                 ['wingLeft', { point: new THREE.Vector3(-radius, 0, wingZ), direction: new THREE.Vector3(1, 0, 0) }],
                 ['wingRight', { point: new THREE.Vector3(radius, 0, wingZ), direction: new THREE.Vector3(-1, 0, 0) }],
-                ['triangleBottom', { point: new THREE.Vector3(0, 0, backZ), direction: new THREE.Vector3(0, 0, 1) }],
-                ['triangleMiddle', { point: new THREE.Vector3(0, (halfHeight+radius)*0.4, backZ), direction: new THREE.Vector3(0, 0, 1) }],
-                ['triangleTop', { point: new THREE.Vector3(0, (halfHeight+radius)*0.75, backZ), direction: new THREE.Vector3(0, 0, 1) }],
+                ['triangleBottom', { point: new THREE.Vector3(0, -(halfHeight+radius)*0.65, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
+                ['triangleMiddle', { point: new THREE.Vector3(0, (halfHeight+radius)*0.1, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
+                ['triangleTop', { point: new THREE.Vector3(0, (halfHeight+radius)*0.75, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
                 ['gravitationalLeft', { point: new THREE.Vector3(-sideX, -sideY, wingZ), direction: new THREE.Vector3(0, 1, 0) }],
                 ['gravitationalRight', { point: new THREE.Vector3(sideX, -sideY, wingZ), direction: new THREE.Vector3(0, 1, 0) }],
                 ['weaponLeft', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(0, -1, 0) }],
