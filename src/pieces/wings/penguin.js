@@ -20,9 +20,9 @@ export class PenguinWing extends Piece {
             { point: new THREE.Vector3(), direction: new THREE.Vector3(-1, 0, 0) },
             { point: grabbing, direction: new THREE.Vector3(0, -1, 0), grip: 0.8 },
             new Map([
-                ['thrusterTop', { point: top, direction: new THREE.Vector3(0, 1, 0) }],
-                ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, -1, 0) }],
-                ['weapon', { point: weapon, direction: new THREE.Vector3(0, 1, 0) }],
+                ['thrusterTop', { point: top, direction: new THREE.Vector3(0, -1, 0) }],
+                ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, 1, 0) }],
+                ['weapon', { point: weapon, direction: new THREE.Vector3(0, -1, 0) }],
             ])
         );
         this.object.add(new THREE.Mesh(geometry, material));
