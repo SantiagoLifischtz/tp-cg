@@ -6,10 +6,12 @@ const boxHeight = 2;
 const maxSize = 2;
 const minSize = 1.5;
 
-const forearmSize = new THREE.Vector3(0.5, 5, 0.8);
+const forearmSize = new THREE.Vector3(0.5, 4, 0.8);
 
 const rangeX = 15;
 const rangeZ = 15;
+
+const grabPointDistance = (Math.SQRT2 + 0.5) * Math.cos(Math.PI/8) + 0.85 * Math.sin(Math.PI/8);
 
 export class Claw {
 
@@ -18,6 +20,7 @@ export class Claw {
     centerRail;
     arm;
     boxes = [];
+    extension;
     elbow;
     wrist;
 
@@ -77,7 +80,6 @@ export class Claw {
         this.wrist = ball2;
 
         this.elbow.rotation.order = 'YXZ';
-        this.elbow.add(new THREE.AxesHelper(2));
 
         this.setExtension(0);
     }
@@ -146,6 +148,7 @@ export class Claw {
         this.boxes.forEach(box => {
             box.position.setY(-t*boxHeight);
         })
+        this.extension = t;
     }
 
     setGrip(t) {
@@ -175,13 +178,55 @@ export class Claw {
         this.wrist.rotation.set(pitch, roll, 0);
     }
 
-    rotateToGrab(direction) {
+    getGrabRotation(direction) {
 
-        direction.normalize();
+        direction = direction.clone().normalize();
         const verticalAngle = Math.PI/2+Math.atan2(direction.y, Math.sqrt(direction.x**2 + direction.z**2));
         const horizontalAngle = Math.atan2(-direction.x, -direction.z);
+        return { elbowPitch: verticalAngle/2, elbowYaw: horizontalAngle, wristPitch: verticalAngle/2, wristRoll: 0 };
+    }
 
-        this.setElbow(verticalAngle/2, horizontalAngle);
-        this.setWrist(verticalAngle/2, 0);
+    rotateToGrab(direction) {
+
+        const rotation = this.getGrabRotation(direction);
+
+        this.setElbow(rotation.elbowPitch, rotation.elbowYaw);
+        this.setWrist(rotation.wristPitch, rotation.wristRoll);
+    }
+
+    getGrabTransform(position, direction) {
+
+        const rails = this.centerRail.parent;
+        rails.updateWorldMatrix(true, false);
+        const worldToRails = rails.matrixWorld.clone().invert();
+        const localPosition = position.clone().applyMatrix4(worldToRails);
+        direction = direction.clone().transformDirection(worldToRails);
+        const rotation = this.getGrabRotation(direction);
+
+        const forearmOffset = new THREE.Vector3(0, -forearmSize.y, 0)
+            .applyEuler(new THREE.Euler(rotation.elbowPitch, rotation.elbowYaw, 0, 'YXZ'));
+        const elbowPos = localPosition
+            .addScaledVector(direction, -grabPointDistance)
+            .sub(forearmOffset);
+
+        const rootY = this.centerRail.position.y + this.arm.position.y;
+        const extension = (rootY - elbowPos.y - boxHeight/2)/(boxHeight*this.boxes.length);
+        const armLocalPos = new THREE.Vector3(elbowPos.x, rootY, elbowPos.z);
+
+        return { armLocalPos, angles: rotation, extension: extension }
+    }
+
+    instantGrab(position, direction, grip) {
+
+        const transform = this.getGrabTransform(position, direction);
+
+        this.setPosition(transform.armLocalPos.x, transform.armLocalPos.z);
+
+        this.setExtension(transform.extension);
+
+        this.setElbow(transform.angles.elbowPitch, transform.angles.elbowYaw);
+        this.setWrist(transform.angles.wristPitch, transform.angles.wristRoll);
+
+        if (grip !== undefined) this.setGrip(grip);
     }
 }

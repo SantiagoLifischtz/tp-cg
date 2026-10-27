@@ -44,7 +44,15 @@ export class SceneManager {
 		this.claw.object.position.setY(25);
 		scene.add(this.claw.object);
 
-		this.claw.rotateToGrab(new THREE.Vector3(1, 0, 1))
+		const pos = new THREE.Vector3(8,15,5);
+		this.claw.instantGrab(pos, new THREE.Vector3(0,-1,-1), 0.8)
+		const cube = new THREE.Mesh(new THREE.BoxGeometry(1,1,1));
+		cube.position.set(pos.x, pos.y, pos.z);
+		scene.add(cube);
+
+		this.claw.wrist.attach(cube);
+
+		this.claw.instantGrab(new THREE.Vector3(0, 10, 0), new THREE.Vector3(1, 0, 0), 0.8)
 
 		// this.addWings(scene, params);
 	}
@@ -126,6 +134,6 @@ export class SceneManager {
 
 		const elapsed = this.timer.getElapsed();
 
-		this.claw.rotateToGrab(new THREE.Vector3(Math.cos(elapsed), 0, Math.sin(elapsed)))
+		//this.claw.rotateToGrab(new THREE.Vector3(Math.cos(elapsed), 0, Math.sin(elapsed)))
 	}
 }
