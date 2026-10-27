@@ -44,6 +44,8 @@ export class SceneManager {
 		this.claw.object.position.setY(25);
 		scene.add(this.claw.object);
 
+		this.claw.rotateToGrab(new THREE.Vector3(1, 0, 1))
+
 		// this.addWings(scene, params);
 	}
 
@@ -123,16 +125,7 @@ export class SceneManager {
 		const dt = this.timer.getDelta();
 
 		const elapsed = this.timer.getElapsed();
-		const grip = Math.sin(3*freqs[0]*elapsed+phases[0])**2;
-		const x = Math.sin(freqs[1]*elapsed+phases[1]);
-		const z = Math.sin(freqs[2]*elapsed+phases[2]);
-		const extension = Math.sin(freqs[3]*elapsed+phases[3])**2;
 
-		this.claw.setGrip(grip);
-		this.claw.setPosition(x*12, z*14.5);
-		this.claw.setExtension(extension*0.8);
+		this.claw.rotateToGrab(new THREE.Vector3(Math.cos(elapsed), 0, Math.sin(elapsed)))
 	}
 }
-
-const phases = [0,0,0,0].map((v,i) => Math.random()*Math.PI);
-const freqs = [0,0,0,0].map((v,i) => Math.random()*2+1);

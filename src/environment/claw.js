@@ -8,6 +8,9 @@ const minSize = 1.5;
 
 const forearmSize = new THREE.Vector3(0.5, 5, 0.8);
 
+const rangeX = 15;
+const rangeZ = 15;
+
 export class Claw {
 
     object;
@@ -73,6 +76,9 @@ export class Claw {
         this.elbow = ball1;
         this.wrist = ball2;
 
+        this.elbow.rotation.order = 'YXZ';
+        this.elbow.add(new THREE.AxesHelper(2));
+
         this.setExtension(0);
     }
 
@@ -81,7 +87,7 @@ export class Claw {
         const rails = new THREE.Group();
 
         const leftRail = new THREE.Group();
-        const bottomBox = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 30), material);
+        const bottomBox = new THREE.Mesh(new THREE.BoxGeometry(3, 1, 2*rangeZ), material);
         bottomBox.position.setY(-1);
         leftRail.add(bottomBox);
 
@@ -91,7 +97,7 @@ export class Claw {
 
         const rightRail = leftRail.clone();
 
-        const middleBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 30), material);
+        const middleBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 2*rangeZ), material);
         middleBox.position.setX(0.75);
         leftRail.add(middleBox);
         
@@ -99,12 +105,12 @@ export class Claw {
         middleBox2.position.setX(-0.75);
         rightRail.add(middleBox2);
 
-        leftRail.position.setX(15);
-        rightRail.position.setX(-15);
+        leftRail.position.setX(rangeX);
+        rightRail.position.setX(-rangeX);
 
         rails.add(leftRail).add(rightRail);
 
-        const centerRail = new THREE.Mesh(new THREE.BoxGeometry(30, 1, 1), material);
+        const centerRail = new THREE.Mesh(new THREE.BoxGeometry(2*rangeX, 1, 1), material);
         rails.add(centerRail);
 
         return {group: rails, centerRail: centerRail};
@@ -152,7 +158,30 @@ export class Claw {
     }
 
     setPosition(x,z) {
+        x = clamp(x, -rangeX, rangeX);
+        z = clamp(z, -rangeZ, rangeZ);
+
         this.arm.position.setX(x);
         this.centerRail.position.setZ(z);
+    }
+
+    setElbow(pitch, yaw) {
+        pitch = clamp(pitch, -Math.PI/2, Math.PI/2);
+        this.elbow.rotation.set(pitch, yaw, 0);
+    }
+
+    setWrist(pitch, roll) {
+        pitch = clamp(pitch, -Math.PI/2, Math.PI/2);
+        this.wrist.rotation.set(pitch, roll, 0);
+    }
+
+    rotateToGrab(direction) {
+
+        direction.normalize();
+        const verticalAngle = Math.PI/2+Math.atan2(direction.y, Math.sqrt(direction.x**2 + direction.z**2));
+        const horizontalAngle = Math.atan2(-direction.x, -direction.z);
+
+        this.setElbow(verticalAngle/2, horizontalAngle);
+        this.setWrist(verticalAngle/2, 0);
     }
 }
