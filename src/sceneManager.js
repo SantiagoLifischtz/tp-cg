@@ -18,12 +18,8 @@ export class SceneManager {
 	buildScene(scene, params) {
 		const light = new THREE.DirectionalLight(0xffffff, 3);
 
-		light.position.set(-1, 1, -1);
+		light.position.set(0, 1, 0);
 		scene.add(light);
-
-		const light2 = light.clone();
-		light2.position.set(1, -1, 1);
-		scene.add(light2);
 
 		// scene.add(new THREE.DirectionalLightHelper(light))
 
@@ -50,10 +46,18 @@ export class SceneManager {
 	addFuselage(scene) {
 		const material = new THREE.MeshPhongMaterial({
 			color: 0x4f4f4f,
-			specular: 0xffffff
+			specular: 0xffffff,
 		})
 
-		this.fuselage = new Fuselage(6, new THREE.Vector3(4, 0, 4), material);
+		const glass = new THREE.MeshPhongMaterial({
+			color: 0x000000,
+			specular: 0x7f7f7f,
+			transparent: true,
+			opacity: 0.5,
+			side: THREE.DoubleSide,
+		})
+
+		this.fuselage = new Fuselage(6, new THREE.Vector3(4, 1, 4), material, glass);
 		this.fuselage.object.position.setY(5);
 		scene.add(this.fuselage.object);
 	}

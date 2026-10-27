@@ -4,7 +4,7 @@ import { Piece } from './piece.js';
 
 export class Fuselage extends Piece {
 
-    constructor(backLength, middleSize, material) {
+    constructor(backLength, middleSize, material, windshieldMaterial) {
         const radius = middleSize.x/2;
         const halfHeight = middleSize.y/2;
         const backZ = -(backLength+middleSize.z+radius)/2;
@@ -29,6 +29,10 @@ export class Fuselage extends Piece {
             ])
         );
         this.object.add(new THREE.Mesh(createGeometry(backLength, middleSize), material));
+
+        const windshield = getWindshield(middleSize, windshieldMaterial);
+        windshield.position.setZ(backZ+backLength);
+        this.object.add(windshield);
     }
 }
 
@@ -64,12 +68,10 @@ function createGeometry(backLength, middleSize) {
     backCover.rotateY(Math.PI);
     const middleCover = new THREE.ShapeGeometry(backFinalShape);
     middleCover.translate(0, 0, backLength);
-    const frontCover = new THREE.CircleGeometry(middleSize.x);
+    const frontCover = new THREE.CircleGeometry(middleSize.x, 32, 0, Math.PI);
     frontCover.rotateY(Math.PI);
+    frontCover.rotateX(Math.PI/2);
     frontCover.translate(0, 0, backLength + middleSize.z)
-
-    const frontTop = new THREE.SphereGeometry(middleSize.x, 64, 64, 0, Math.PI, 0, Math.PI/2);
-    frontTop.translate(0, 0, backLength + middleSize.z);
 
     const frontMiddle = new THREE.CylinderGeometry(middleSize.x, middleSize.x, middleSize.y, 64, 16, true, -Math.PI/2, Math.PI);
     frontMiddle.translate(0, -middleSize.y/2, backLength + middleSize.z);
@@ -77,7 +79,7 @@ function createGeometry(backLength, middleSize) {
     const frontBottom = new THREE.SphereGeometry(middleSize.x, 64, 64, 0, Math.PI, Math.PI/2, Math.PI/2);
     frontBottom.translate(0, -middleSize.y, backLength + middleSize.z);
 
-    const merged = BufferGeometryUtils.mergeGeometries([backCover, back, middleCover, middle, frontTop, frontMiddle, frontBottom, frontCover]);
+    const merged = BufferGeometryUtils.mergeGeometries([backCover, back, middleCover, middle, frontMiddle, frontBottom, frontCover]);
     merged.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
     return merged;
 }
@@ -103,5 +105,47 @@ function getMiddleSamplingFunction(middleSize) {
     return function(u,v,target) {
         const shapePos = middleShape.getPointAt(u);
         target.set(shapePos.x, shapePos.y, v*middleSize.z)
+    }
+}
+
+function getWindshield(middleSize, material) {
+
+    middleSize = middleSize.clone();
+    middleSize.x /= 2;
+    middleSize.y /= 2;
+
+    return new THREE.Mesh(winshieldGeometry(middleSize), material);
+}
+
+function winshieldGeometry(middleSize) {
+
+    const func = getWindshieldSamplingFunction(middleSize);
+    return new ParametricGeometry(func, 64, 64);
+}
+
+function getWindshieldSamplingFunction(middleSize) {
+
+    const shape = new THREE.Shape()
+        .moveTo(middleSize.x, 0)
+        .lineTo(middleSize.x, middleSize.z)
+        .absarc(0, middleSize.z, middleSize.x, 0, Math.PI, false)
+        .lineTo(-middleSize.x, 0);
+
+    const height = middleSize.y+middleSize.x;
+    const straightThreshold = middleSize.y/height;
+
+    return function(u,v,target) {
+
+        v = 1-v;
+        const y = v*height;
+        const shapePos = shape.getPointAt(u);
+
+        if (v <= straightThreshold) {
+            target.set(shapePos.x, y, shapePos.y);
+        } else {
+            const factor = (v-straightThreshold)/(1-straightThreshold);
+            shapePos.multiplyScalar(Math.max(Math.sqrt(1-factor**2), 1e-9));
+            target.set(shapePos.x, y, shapePos.y);
+        }
     }
 }
