@@ -18,8 +18,12 @@ export class SceneManager {
 	buildScene(scene, params) {
 		const light = new THREE.DirectionalLight(0xffffff, 3);
 
-		light.position.set(0, 1, 0);
+		light.position.set(1, -1, 1);
 		scene.add(light);
+
+		const light2 = light.clone()
+		light2.position.set(-1, 1, -1);
+		scene.add(light2);
 
 		// scene.add(new THREE.DirectionalLightHelper(light))
 
