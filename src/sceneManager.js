@@ -129,10 +129,20 @@ export class SceneManager {
 			specular: 0xbfbfbf
 		});
 
+		const supportMaterial = new THREE.MeshPhongMaterial({
+			color: 0x000000,
+			transparent: true,
+			opacity: 0.4
+		})
+
 		this.gravitationalThrusters = [3, -3].map((zOffset, index) => {
 			const thruster = new GravitationalThruster(1, 0.5, 2, 0.5, 0.1, material);
 			thruster.object.position.set(-18, 2, -3-zOffset);
 			this.scene.add(thruster.object);
+
+			const support = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1, 2-1e-3), supportMaterial);
+			support.position.set(-18, 1, -3-zOffset);
+			this.scene.add(support);
 
 			return thruster;
 		});
@@ -298,7 +308,7 @@ export class SceneManager {
 				case ClawState.IDLE:
 					if (!this.pieceQueue.length) {
 						this.deployingLandingGear = true;
-						console.log(this.deployingLandingGear);
+						this.animationEnded = true;
 						break;
 					}
 					this.assemblingPiece = this.pieceQueue.shift();
