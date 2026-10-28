@@ -23,13 +23,15 @@ export const ClawState = Object.freeze({
 	IDLE: 6
 });
 
-const animationSpeed = 2;
+const animationSpeed = 1;
 
 export class SceneManager {
 
 	timer = new Timer();
 	clawState = ClawState.IDLE;
 	lerpTimer = 0;
+	animationEnded = false;
+	landingGearTimer = 0;
 	clawTimeCurves = Object.fromEntries(Object.values(ClawState).map(state => [state, t => 3*t**2 - 2*t**3]));
 
 	constructor(scene, params) {
@@ -199,9 +201,13 @@ export class SceneManager {
 		});
 	}
 
-	startBuild(params) {
+	startBuild(params, skip = false) {
 
-		if (this.animationStarted) return;
+		if (this.animationEnded) return;
+		if (this.animationStarted) {
+			if (skip) this.endAnimation();
+			return;
+		}
 
 		const pieces = new Map([
 			["cutter", [this.wings[0], this.wings[1]]],
@@ -238,7 +244,37 @@ export class SceneManager {
 		});
 		this.clawState = ClawState.IDLE;
 		this.lerpTimer = 0;
-		this.animationStarted = true;
+		if (skip) this.endAnimation();
+		else this.animationStarted = true;
+	}
+
+	endAnimation() {
+		if (this.animationEnded) return;
+		this.animationEnded = true;
+		this.animationStarted = false;
+
+		const remaining = [...(this.pieceQueue ?? [])];
+		if (this.assemblingPiece) remaining.unshift(this.assemblingPiece);
+		for (const piece of remaining) {
+			const target = this.attachmentTargets.get(piece);
+			if (piece.object.parent !== target.piece.object) {
+				piece.attachTo(target.piece, target.port);
+			}
+		}
+		this.pieceQueue = [];
+		this.assemblingPiece = null;
+		this.attachmentTarget = null;
+		this.clawState = ClawState.IDLE;
+		this.lerpTimer = 0;
+
+		this.claw.setPosition(0, 0);
+		this.claw.setExtension(0);
+		this.claw.setElbow(0, 0);
+		this.claw.setWrist(0, 0);
+		this.claw.setGrip(2/3);
+
+		this.deployingLandingGear = true;
+		this.landingGearTimer = 0;
 	}
 
 	saveClawTransform() {
@@ -267,7 +303,11 @@ export class SceneManager {
 
 			switch (this.clawState) {
 				case ClawState.IDLE:
-					if (!this.pieceQueue.length) break;
+					if (!this.pieceQueue.length) {
+						this.deployingLandingGear = true;
+						console.log(this.deployingLandingGear);
+						break;
+					}
 					this.assemblingPiece = this.pieceQueue.shift();
 					this.attachmentTarget = this.attachmentTargets.get(this.assemblingPiece);
 					this.nextClawTransform = this.assemblingPiece.getGrab();
@@ -324,6 +364,15 @@ export class SceneManager {
 
 				default:
 					break;
+			}
+		}
+
+		if (this.deployingLandingGear) {
+			this.fuselage.animateLandingGear(this.landingGearTimer);
+			this.landingGearTimer += dt;
+			if (this.landingGearTimer >= 1) {
+				this.fuselage.animateLandingGear(1);
+				this.deployingLandingGear = false;
 			}
 		}
 	}

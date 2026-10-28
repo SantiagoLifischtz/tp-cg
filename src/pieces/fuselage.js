@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { Piece } from './piece.js';
+import { clamp } from 'three/src/math/MathUtils.js';
 
 export class Fuselage extends Piece {
 
@@ -32,7 +33,8 @@ export class Fuselage extends Piece {
         windshield.position.setZ(backZ+backLength);
         this.object.add(windshield);
 
-        const landingGear = new THREE.Group();
+        const backLandingGear = new THREE.Group();
+        const frontLandingGear = new THREE.Group();
 
         const legSize = middleSize.x/3;
         const legY = -halfHeight-radius-legSize/4;
@@ -49,10 +51,21 @@ export class Fuselage extends Piece {
         rightBackLeg.position.set(-middleSize.x/3, legY, backZ+backLength*0.2);
         rightBackLeg.rotation.set(0, -Math.PI/2, 0);
         
-        landingGear.add(frontLeg).add(leftBackLeg).add(rightBackLeg);
-        this.object.add(landingGear);
+        backLandingGear.add(leftBackLeg).add(rightBackLeg);
+        frontLandingGear.add(frontLeg);
+        this.object.add(backLandingGear).add(frontLandingGear);
 
-        this.landingGear = landingGear;
+        this.backLandingGear = backLandingGear;
+        this.frontLandingGear = frontLandingGear;
+    }
+
+    animateLandingGear(t) {
+
+        t = clamp(t, 0, 1);
+        t = 3*t**2 - 2*t**3
+
+        this.backLandingGear.scale.lerpVectors(new THREE.Vector3(1,1,1), new THREE.Vector3(0.25, 1e-4, 1), t);
+        this.frontLandingGear.scale.lerpVectors(new THREE.Vector3(1,1,1), new THREE.Vector3(1, 1e-4, 0.25), t);
     }
 }
 

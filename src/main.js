@@ -66,7 +66,7 @@ function startAnimation() {
 }
 
 function skipAnimation() {
-
+	sceneManager.startBuild(params, true);
 }
 
 function onResize() {
