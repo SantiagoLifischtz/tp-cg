@@ -4,7 +4,7 @@ import { Piece } from '../piece.js';
 export class TubeThruster extends Piece {
 
     constructor(length, backRadius, middleRadius, frontRadius, width, material, lightMaterial) {
-        const tubeHeight = length/2 + middleRadius + width/2;
+        const tubeHeight = length/4 + middleRadius + width/2;
         super(
             { point: new THREE.Vector3(), direction: new THREE.Vector3(0, -1, 0) },
             {
@@ -16,8 +16,8 @@ export class TubeThruster extends Piece {
 
         const geometry = createGeometry(length, backRadius, middleRadius, frontRadius, width);
         const tube = new THREE.Mesh(geometry, material);
-        const connector = new THREE.Mesh(new THREE.BoxGeometry(2*width, length/2, 0.75*length), material);
-        connector.position.setY(length*0.25);
+        const connector = new THREE.Mesh(new THREE.BoxGeometry(2*width, length/4, 0.75*length), material);
+        connector.position.setY(length/8);
         tube.position.setY(tubeHeight);
         this.object.add(tube, connector);
 

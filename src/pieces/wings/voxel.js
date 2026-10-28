@@ -11,11 +11,11 @@ export class VoxelWing extends Piece {
         const { geometry, centers } = createWing(cubeScale, yVariation, xSeparation, zSeparation);
         const root = centers.get('0,0').clone();
         root.x -= cubeScale.x/2;
-        const top = centers.get('3,3').clone();
+        const top = centers.get('2,2').clone();
         top.y += cubeScale.y/2;
-        const bottom = centers.get('3,3').clone();
+        const bottom = centers.get('2,2').clone();
         bottom.y -= cubeScale.y/2;
-        const weapon = centers.get('4,3').clone();
+        const weapon = centers.get('5,3').clone();
         weapon.y += cubeScale.y/2;
         const grabbing = centers.get('3,1').clone();
 

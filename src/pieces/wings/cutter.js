@@ -27,8 +27,6 @@ export class CutterWing extends Piece {
             ])
         );
         this.object.add(new THREE.Mesh(geometry, material));
-
-        this.addAttachHelpers();
     }
 }
 
