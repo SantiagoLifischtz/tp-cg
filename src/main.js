@@ -13,7 +13,9 @@ const params = {
 
 	wingType: "cutter",
 	thrusterType: "tube",
-	weaponType: "lasers"
+	weaponType: "lasers",
+
+	transparentHangar: false
 };
 
 function setupThreeJs() {
@@ -54,6 +56,9 @@ function createUI() {
 
 	gui.add({ startAnimation }, "startAnimation").name("Build");
 	gui.add({ skipAnimation }, "skipAnimation").name("Skip Animation");
+	gui.add({ rebuild }, "rebuild").name("Reset");
+
+	gui.add(params, "transparentHangar", false).onChange(rebuild);
 }
 
 function startAnimation() {

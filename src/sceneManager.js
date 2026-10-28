@@ -52,7 +52,7 @@ export class SceneManager {
 		this.addTriangleThrusters();
 		this.addTubeThrusters();
 		this.addGravitationalThrusters();
-		scene.add(buildHangar());
+		scene.add(buildHangar(params.transparentHangar));
 
 		this.claw = new Claw();
 		this.claw.setGrip(2/3);
