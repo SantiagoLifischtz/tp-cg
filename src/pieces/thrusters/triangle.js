@@ -14,8 +14,6 @@ export class TriangleThruster extends Piece {
             }
         );
         this.object.add(new THREE.Mesh(createGeometry(length, width, height, startScale), material));
-
-        this.addGrabHelper();
     }
 }
 

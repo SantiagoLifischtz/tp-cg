@@ -23,7 +23,7 @@ export const ClawState = Object.freeze({
 	IDLE: 6
 });
 
-const animationSpeed = 1;
+const animationSpeed = 0.8;
 
 export class SceneManager {
 
@@ -79,8 +79,12 @@ export class SceneManager {
 			side: THREE.DoubleSide,
 		})
 
-		this.fuselage = new Fuselage(6, new THREE.Vector3(4, 1, 4), material, glass);
-		this.fuselage.object.position.setY(5.15);
+		const radius = 4;
+		const ySize = 0;
+		const height = radius+ySize/2+0.65;
+
+		this.fuselage = new Fuselage(6, new THREE.Vector3(radius, ySize, radius), material, glass);
+		this.fuselage.object.position.setY(height);
 		this.scene.add(this.fuselage.object);
 	}
 
@@ -134,7 +138,7 @@ export class SceneManager {
 
 		this.gravitationalThrusters = [-3, 3].map((zOffset, index) => {
 			const thruster = new GravitationalThruster(1, 0.5, 2, 0.5, 0.1, material);
-			thruster.object.position.set(-18, 2, -6-zOffset);
+			thruster.object.position.set(-18, 2, -3-zOffset);
 			this.scene.add(thruster.object);
 
 			return thruster;

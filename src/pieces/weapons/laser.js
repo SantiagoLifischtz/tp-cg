@@ -11,7 +11,7 @@ export class Laser extends Piece {
         const mountZ = radius + barrelLength/4;
         super(
             { point: new THREE.Vector3(0, -radius, mountZ), direction: new THREE.Vector3(0, -1, 0) },
-            { point: new THREE.Vector3(0, radius, mountZ), direction: new THREE.Vector3(0, -1, 0), grip: 0.7 }
+            { point: new THREE.Vector3(0, 0, mountZ), direction: new THREE.Vector3(-1e-4, -1, 0), grip: 0.8 }
         );
 
         const func = getSamplingFunction(radius, barrelLength/2, barrelLength/2);
