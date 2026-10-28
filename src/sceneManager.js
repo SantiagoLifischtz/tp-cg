@@ -80,7 +80,7 @@ export class SceneManager {
 		})
 
 		this.fuselage = new Fuselage(6, new THREE.Vector3(4, 1, 4), material, glass);
-		this.fuselage.object.position.setY(5);
+		this.fuselage.object.position.setY(5.15);
 		this.scene.add(this.fuselage.object);
 	}
 
@@ -94,7 +94,7 @@ export class SceneManager {
 
 		this.triangleThrusters = [-2, 0, 2].map((x, index) => {
 			const scale = 2*0.8**index;
-			const thruster = new TriangleThruster(scale, 0.8*scale, 0.8*scale, 0.3, material);
+			const thruster = new TriangleThruster(scale, 0.8*scale, 0.8*scale, 0.3, material, [0.75, 0.85, 0.9].at(index));
 			thruster.object.rotation.set(Math.PI/2, 0, 0);
 			thruster.object.position.set(x, 1e-3, -20);
 

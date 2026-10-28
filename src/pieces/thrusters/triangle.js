@@ -4,16 +4,18 @@ import { Piece } from '../piece.js';
 
 export class TriangleThruster extends Piece {
 
-    constructor(length, width, height, startScale, material) {
+    constructor(length, width, height, startScale, material, clawGrip = 0.8) {
         super(
             { point: new THREE.Vector3(), direction: new THREE.Vector3(0, 0, 1) },
             {
-                point: new THREE.Vector3(0, height*(1+startScale)/4, -length/2),
-                direction: new THREE.Vector3(0, -1, 0),
-                grip: 0.6,
+                point: new THREE.Vector3(0, 0, -length/2),
+                direction: new THREE.Vector3(0, 0, 1),
+                grip: clawGrip,
             }
         );
         this.object.add(new THREE.Mesh(createGeometry(length, width, height, startScale), material));
+
+        this.addGrabHelper();
     }
 }
 

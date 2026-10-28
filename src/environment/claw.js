@@ -104,7 +104,7 @@ export class Claw {
 
         rails.add(leftRail).add(rightRail);
 
-        const centerRail = new THREE.Mesh(new THREE.BoxGeometry(2*rangeX, 1, 1), material);
+        const centerRail = new THREE.Mesh(new THREE.BoxGeometry(2*(rangeX+xOffset), 1, 1), material);
         rails.add(centerRail);
 
         return {group: rails, centerRail: centerRail};

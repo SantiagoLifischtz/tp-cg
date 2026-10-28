@@ -1,21 +1,19 @@
 import * as THREE from 'three';
 
-const transparency = false;
-
-export function buildHangar() {
+export function buildHangar(transparent = true) {
 
     const hangar = new THREE.Group();
 
     const floorMat = new THREE.MeshStandardMaterial({
         color: 0x3f3f3f,
         metalness: 1,
-        transparent: transparency,
+        transparent: transparent,
         opacity: 0.2
     })
     const wallMat = new THREE.MeshStandardMaterial({
         color: 0x5f5f5f,
         metalness: 1,
-        transparent: transparency,
+        transparent: transparent,
         opacity: 0.2
     })
 
