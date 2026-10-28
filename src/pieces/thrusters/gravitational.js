@@ -7,8 +7,8 @@ export class GravitationalThruster extends Piece {
         super(
             { point: new THREE.Vector3(), direction: new THREE.Vector3(0, 1, 0) },
             {
-                point: new THREE.Vector3((smallRadius+bigRadius)/2, -smallHeight-bigHeight*0.5, 0),
-                direction: new THREE.Vector3(-1, 0, 0),
+                point: new THREE.Vector3(0, -smallHeight-bigHeight*0.5, -(smallRadius+bigRadius)/2),
+                direction: new THREE.Vector3(0, 0, 1),
                 grip: 0.95,
             }
         );

@@ -8,7 +8,7 @@ export class Minigun extends Piece {
 
     constructor(length, radius, barrelLength, material, barrelMaterial) {
         super(
-            { point: new THREE.Vector3(0, -radius, length/2), direction: new THREE.Vector3(0, -1, 0) },
+            { point: new THREE.Vector3(-radius*Math.SQRT1_2, -radius*Math.SQRT1_2, length/2), direction: new THREE.Vector3(-1, -1, 0) },
             { point: new THREE.Vector3(0, 0, length/2), direction: new THREE.Vector3(-1e-4, -1, 0), grip: 0.8 }
         );
 

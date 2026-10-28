@@ -9,7 +9,7 @@ export class Fuselage extends Piece {
         const halfHeight = middleSize.y/2;
         const backZ = -(backLength+middleSize.z+radius)/2;
         const wingZ = backZ + backLength;
-        const sideX = radius*0.85;
+        const sideX = radius*Math.SQRT1_2;
         const sideY = halfHeight + Math.sqrt(radius*radius-sideX*sideX);
         const weaponZ = backZ + backLength;
 

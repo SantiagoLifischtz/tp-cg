@@ -23,7 +23,7 @@ export const ClawState = Object.freeze({
 	IDLE: 6
 });
 
-const animationSpeed = 0.8;
+const animationSpeed = 2;
 
 export class SceneManager {
 
@@ -61,8 +61,6 @@ export class SceneManager {
 
 		this.addMinigun();
 		this.addLasers();
-
-		this.fuselage.addAttachHelpers();
 	}
 
 	addFuselage() {
@@ -121,7 +119,7 @@ export class SceneManager {
 		});
 
 		this.tubeThrusters = [-4, -1, 2, 5].map((xOffset, index) => {
-			const thruster = new TubeThruster(1.5, 1, 0.75, 0.5, 0.25, material, lightMaterial);
+			const thruster = new TubeThruster(1.5, 0.65, 0.5, 0.35, 0.25, material, lightMaterial);
 			thruster.object.position.set(-15+xOffset, 0, -20);
 			this.scene.add(thruster.object);
 
@@ -136,7 +134,7 @@ export class SceneManager {
 			specular: 0xbfbfbf
 		});
 
-		this.gravitationalThrusters = [-3, 3].map((zOffset, index) => {
+		this.gravitationalThrusters = [3, -3].map((zOffset, index) => {
 			const thruster = new GravitationalThruster(1, 0.5, 2, 0.5, 0.1, material);
 			thruster.object.position.set(-18, 2, -3-zOffset);
 			this.scene.add(thruster.object);
@@ -202,6 +200,8 @@ export class SceneManager {
 	}
 
 	startBuild(params) {
+
+		if (this.animationStarted) return;
 
 		const pieces = new Map([
 			["cutter", [this.wings[0], this.wings[1]]],
