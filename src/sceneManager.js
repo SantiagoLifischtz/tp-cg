@@ -35,18 +35,11 @@ export class SceneManager {
 	clawTimeCurves = Object.fromEntries(Object.values(ClawState).map(state => [state, t => 3*t**2 - 2*t**3]));
 
 	constructor(scene, params) {
-		const light = new THREE.DirectionalLight(0xffffff, 3);
+		const light = new THREE.DirectionalLight(0xffffff, 1);
 		this.scene = scene;
 
-		light.position.set(1, -1, 1);
+		light.position.set(-1, 1, 1);
 		scene.add(light);
-
-		const light2 = light.clone()
-		light2.position.set(-1, 1, -1);
-		scene.add(light2);
-
-		const hemiLight = new THREE.HemisphereLight(0xffffff, 0x0f0f0f);
-		scene.add(hemiLight);
 
 		this.addFuselage();
 

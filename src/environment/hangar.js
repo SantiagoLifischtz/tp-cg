@@ -17,7 +17,7 @@ export function buildHangar(transparent = true) {
         opacity: 0.2
     })
 
-    const floor = new THREE.Mesh(new THREE.BoxGeometry(60, 1, 60), floorMat);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(62, 1, 62), floorMat);
     floor.position.setY(-0.5);
     hangar.add(floor);
 
@@ -25,7 +25,7 @@ export function buildHangar(transparent = true) {
     wall1.position.set(0, 13.25, -30.5);
     hangar.add(wall1);
 
-    const wall2 = new THREE.Mesh(new THREE.BoxGeometry(1, 26.5, 60), wallMat);
+    const wall2 = new THREE.Mesh(new THREE.BoxGeometry(1, 26.5, 62), wallMat);
     const wall3 = wall2.clone();
     wall2.position.set(-30.5, 13.25, 0);
     wall3.position.set(30.5, 13.25, 0);
@@ -61,6 +61,14 @@ export function buildHangar(transparent = true) {
     const platform = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20), wallMat);
     platform.position.setY(1);
     floor.add(platform);
+
+    [-18, -6, 6, 18].forEach((z) => {
+        const roofLight = new THREE.PointLight(0xffffff, 500, 50);
+        roofLight.position.set(-10, -1, z);
+        const roofLight2 = roofLight.clone();
+        roofLight2.position.setX(10);
+        roof.add(roofLight).add(roofLight2);
+    })
 
     return hangar;
 }
