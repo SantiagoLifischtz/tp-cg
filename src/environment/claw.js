@@ -1,31 +1,21 @@
 import * as THREE from 'three';
 import { clamp } from 'three/src/math/MathUtils.js';
 
-const boxCount = 10;
+const boxCount = 12;
 const boxHeight = 2;
 const maxSize = 2;
 const minSize = 1.5;
 
 const forearmSize = new THREE.Vector3(0.5, 4, 0.8);
 
-const rangeX = 15;
-const rangeZ = 15;
+const rangeX = 23;
+const rangeZ = 30;
 
 const grabPointDistance = (Math.SQRT2 + 0.5) * Math.cos(Math.PI/8) + 0.85 * Math.sin(Math.PI/8);
 
 export class Claw {
 
-    object;
-
-    centerRail;
-    arm;
     boxes = [];
-    extension;
-    elbow;
-    wrist;
-
-    finger1;
-    finger2;
 
     constructor() {
         
@@ -107,8 +97,9 @@ export class Claw {
         middleBox2.position.setX(-0.75);
         rightRail.add(middleBox2);
 
-        leftRail.position.setX(rangeX);
-        rightRail.position.setX(-rangeX);
+        const xOffset = (maxSize+3)/2;
+        leftRail.position.setX(rangeX+xOffset);
+        rightRail.position.setX(-rangeX-xOffset);
 
         rails.add(leftRail).add(rightRail);
 
@@ -156,8 +147,8 @@ export class Claw {
 
         const angle = (1-t)*Math.PI/4 + t*-Math.PI/8;
 
-        this.finger1.setRotationFromEuler(new THREE.Euler(angle, 0, 0));
-        this.finger2.setRotationFromEuler(new THREE.Euler(-angle, Math.PI, 0));
+        this.finger1.rotation.set(angle, 0, 0);
+        this.finger2.rotation.set(-angle, Math.PI, 0);
     }
 
     setPosition(x,z) {

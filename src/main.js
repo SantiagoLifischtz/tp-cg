@@ -32,7 +32,7 @@ function setupThreeJs() {
 
 function buildScene() {
 	scene = new THREE.Scene();
-	sceneManager.buildScene(scene, params);
+	sceneManager = new SceneManager(scene, params);
 }
 
 function createUI() {
@@ -57,7 +57,6 @@ function animate() {
 }
 
 setupThreeJs();
-sceneManager = new SceneManager();
 buildScene();
 createUI();
 animate();

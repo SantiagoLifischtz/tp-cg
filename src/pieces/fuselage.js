@@ -17,8 +17,8 @@ export class Fuselage extends Piece {
             null,
             null,
             new Map([
-                ['wingLeft', { point: new THREE.Vector3(-radius, 0, wingZ), direction: new THREE.Vector3(1, 0, 0) }],
-                ['wingRight', { point: new THREE.Vector3(radius, 0, wingZ), direction: new THREE.Vector3(-1, 0, 0) }],
+                ['wingLeft', { point: new THREE.Vector3(-radius-1e-3, 0, wingZ), direction: new THREE.Vector3(1, 0, 0) }],
+                ['wingRight', { point: new THREE.Vector3(radius+1e-3, 0, wingZ), direction: new THREE.Vector3(-1, 0, 0) }],
                 ['triangleBottom', { point: new THREE.Vector3(0, -(halfHeight+radius)*0.65, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
                 ['triangleMiddle', { point: new THREE.Vector3(0, (halfHeight+radius)*0.1, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],
                 ['triangleTop', { point: new THREE.Vector3(0, (halfHeight+radius)*0.75, backZ-1e-4), direction: new THREE.Vector3(0, 0, 1) }],

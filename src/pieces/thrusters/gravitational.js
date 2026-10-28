@@ -7,13 +7,22 @@ export class GravitationalThruster extends Piece {
         super(
             { point: new THREE.Vector3(), direction: new THREE.Vector3(0, 1, 0) },
             {
-                point: new THREE.Vector3(smallRadius-width/2, 0, 0),
-                direction: new THREE.Vector3(0, -1, 0),
-                grip: 0.5,
+                point: new THREE.Vector3((smallRadius+bigRadius)/2, -smallHeight-bigHeight*0.5, 0),
+                direction: new THREE.Vector3(-1, 0, 0),
+                grip: 0.95,
             }
         );
         const geometry = createGeometry(smallRadius, smallHeight, bigRadius, bigHeight, width);
         this.object.add(new THREE.Mesh(geometry, material));
+
+        const circle = new THREE.Mesh(new THREE.CircleGeometry(smallRadius), material);
+        circle.rotateX(-Math.PI/2);
+        circle.position.setY(1e-3);
+        this.object.add(circle);
+
+        const blackCircle = new THREE.Mesh(new THREE.CircleGeometry(smallRadius-width+1e-3, 64), new THREE.MeshBasicMaterial({color: 0x000000}));
+        blackCircle.rotateX(Math.PI/2);
+        this.object.add(blackCircle);
     }
 }
 
@@ -36,5 +45,5 @@ function createGeometry(smallRadius, smallHeight, bigRadius, bigHeight, width) {
         .lineTo(smallRadius, 0)
         .closePath();
 
-    return new THREE.LatheGeometry(shape.extractPoints(30).shape, 50);
+    return new THREE.LatheGeometry(shape.extractPoints(64).shape.reverse(), 32);
 }

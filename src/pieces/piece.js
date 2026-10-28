@@ -44,7 +44,7 @@ export class Piece {
     }
 
     /** Attach at the predicted pose, preserving this object's world-space scale. */
-    attach(piece, port) {
+    attachTo(piece, port) {
         for (let parent = piece.object; parent; parent = parent.parent) {
             if (parent === this.object) {
                 throw new Error('Cannot attach a piece to itself or one of its descendants.');
@@ -102,6 +102,14 @@ export class Piece {
             this.object.add(helper);
         }
         this.addedHelpers = true;
+    }
+
+    addGrabHelper() {
+        if (this.grabHelperAdded) return;
+        const axes = new THREE.AxesHelper(1);
+        axes.lookAt(this.grabbing.direction);
+        axes.position.copy(this.grabbing.point);
+        this.object.add(axes);
     }
 }
 
