@@ -10,6 +10,10 @@ const params = {
 	curvature: 0,
 	maxHeightVariation: 0,
 	holeFrequency: 0,
+
+	wingType: "cutter",
+	thrusterType: "tube",
+	weaponType: "lasers"
 };
 
 function setupThreeJs() {
@@ -38,9 +42,26 @@ function buildScene() {
 function createUI() {
 	const gui = new dat.GUI();
 
-	gui.add(params, "curvature", 0, 1, 0.01).onChange(value => buildScene());
-	gui.add(params, "maxHeightVariation", 0, 1, 0.01).onChange(value => buildScene());
-	gui.add(params, "holeFrequency", 0, 10, 0.1).onChange(value => buildScene());
+	const rebuild = (value) => buildScene();
+
+	gui.add(params, "curvature", 0, 1, 0.01).onFinishChange(rebuild);
+	gui.add(params, "maxHeightVariation", 0, 1, 0.01).onFinishChange(rebuild);
+	gui.add(params, "holeFrequency", 0, 10, 0.1).onFinishChange(rebuild);
+
+	gui.add(params, "wingType", ["cutter", "voxel", "penguin"]);
+	gui.add(params, "thrusterType", ["tube", "triangle", "gravitational"]);
+	gui.add(params, "weaponType", ["lasers", "minigun"]);
+
+	gui.add({ startAnimation }, "startAnimation").name("Build");
+	gui.add({ skipAnimation }, "skipAnimation").name("Skip Animation");
+}
+
+function startAnimation() {
+	sceneManager.startBuild(params);
+}
+
+function skipAnimation() {
+
 }
 
 function onResize() {

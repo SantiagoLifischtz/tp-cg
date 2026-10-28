@@ -13,9 +13,24 @@ import { Fuselage } from './pieces/fuselage.js';
 import { Claw } from './environment/claw';
 import { Minigun } from './pieces/weapons/minigun.js'
 
+export const ClawState = Object.freeze({
+	FIND: 0,
+	GRAB: 1,
+	PICKUP: 2,
+	MOVE: 3,
+	ATTACH: 4,
+	RETURN: 5,
+	IDLE: 6
+});
+
+const animationSpeed = 0.7;
+
 export class SceneManager {
 
 	timer = new Timer();
+	clawState = ClawState.IDLE;
+	lerpTimer = 0;
+	clawTimeCurves = Object.fromEntries(Object.values(ClawState).map(state => [state, t => t]));
 
 	constructor(scene, params) {
 		const light = new THREE.DirectionalLight(0xffffff, 3);
@@ -40,6 +55,7 @@ export class SceneManager {
 		scene.add(buildHangar());
 
 		this.claw = new Claw();
+		this.claw.setGrip(2/3);
 		this.claw.object.position.setY(25);
 		scene.add(this.claw.object);
 
@@ -47,9 +63,6 @@ export class SceneManager {
 		this.addLasers();
 
 		this.fuselage.addAttachHelpers();
-
-		// const t = this.gravitationalThrusters[0];
-		// this.claw.instantGrab(t.object.localToWorld(t.grabbing.point), t.grabbing.direction.clone().transformDirection(t.object.matrix), t.grabbing.grip);
 	}
 
 	addFuselage() {
@@ -184,12 +197,172 @@ export class SceneManager {
 		});
 	}
 
+	startBuild(params) {
+
+		const pieces = new Map([
+			["cutter", [this.wings[0], this.wings[1]]],
+			["voxel", [this.wings[2], this.wings[3]]],
+			["penguin", [this.wings[4], this.wings[5]]],
+			["tube", this.tubeThrusters],
+			["triangle", this.triangleThrusters],
+			["gravitational", this.gravitationalThrusters],
+			["lasers", this.lasers],
+			["minigun", [this.minigun]]
+		]);
+
+		const wings = pieces.get(params.wingType);
+		const thrusters = pieces.get(params.thrusterType);
+		const weapons = pieces.get(params.weaponType);
+
+		this.pieceQueue = [...wings, ...thrusters, ...weapons];
+		this.attachmentTargets = new Map([
+			[wings[0], { piece: this.fuselage, port: 'wingRight' }],
+			[wings[1], { piece: this.fuselage, port: 'wingLeft' }],
+		]);
+		thrusters.forEach((thruster, index) => {
+			const target = params.thrusterType === 'triangle'
+				? { piece: this.fuselage, port: 'triangle'+['Bottom', 'Middle', 'Top'][index] }
+				: params.thrusterType === 'tube'
+					? { piece: wings[Math.floor(index/2)], port: index % 2 === 0 ? 'thrusterTop' : 'thrusterBottom' }
+					: { piece: wings[index], port: 'thrusterBottom' };
+			this.attachmentTargets.set(thruster, target);
+		});
+		weapons.forEach((weapon, index) => {
+			this.attachmentTargets.set(weapon, params.weaponType === 'lasers'
+				? { piece: wings[index], port: 'weapon' }
+				: { piece: this.fuselage, port: 'weaponLeft' });
+		});
+		this.clawState = ClawState.IDLE;
+		this.lerpTimer = 0;
+		this.animationStarted = true;
+	}
+
+	saveClawTransform() {
+		this.previousClawTransform = {
+			...this.claw.getGrab(),
+			extension: this.claw.extension,
+			armPosition: new THREE.Vector3(this.claw.arm.position.x, 0, this.claw.centerRail.position.z),
+			elbow: this.claw.elbow.rotation.clone(),
+			wrist: this.claw.wrist.rotation.clone(),
+		};
+	}
+
+	setClawState(state) {
+		this.saveClawTransform();
+		this.lerpTimer = 0;
+		this.clawState = state;
+	}
+
 	animate() {
 		this.timer.update();
 		const dt = this.timer.getDelta();
 
-		const elapsed = this.timer.getElapsed();
+		if (this.animationStarted) {
+			this.lerpTimer = Math.min(1, this.lerpTimer + dt * animationSpeed);
+			const t = this.lerpTimer === 1 ? 1 : clamp(this.clawTimeCurves[this.clawState](this.lerpTimer), 0, 1);
 
-		// this.minigun.setBarrelRotation(elapsed*10);
+			switch (this.clawState) {
+				case ClawState.IDLE:
+					if (!this.pieceQueue.length) break;
+					this.assemblingPiece = this.pieceQueue.shift();
+					this.attachmentTarget = this.attachmentTargets.get(this.assemblingPiece);
+					this.nextClawTransform = this.assemblingPiece.getGrab();
+					this.setClawState(ClawState.FIND);
+					break;
+
+				case ClawState.FIND:
+
+					this.lerpClaw(this.previousClawTransform, this.nextClawTransform, t);
+					if (this.lerpTimer === 1) this.setClawState(ClawState.GRAB);
+					break;
+
+				case ClawState.GRAB:
+					this.claw.setGrip(THREE.MathUtils.lerp(this.previousClawTransform.grip, this.nextClawTransform.grip, t));
+					if (this.lerpTimer === 1) {
+						this.claw.wrist.attach(this.assemblingPiece.object);
+						this.setClawState(ClawState.PICKUP);
+					}
+					break;
+
+				case ClawState.PICKUP:
+					this.raiseClaw(t);
+					if (this.lerpTimer === 1) {
+						const { piece, port } = this.attachmentTarget;
+						this.nextClawTransform = this.assemblingPiece.getAttachedGrab(piece, port);
+						this.nextClawTransform.wristRoll = this.getAttachmentRoll();
+						const down = new THREE.Vector3(0, -1, 0);
+						this.movePosition = this.claw.getGrabTransform(this.nextClawTransform.position, down).armLocalPos;
+						this.setClawState(ClawState.MOVE);
+					}
+					break;
+
+				case ClawState.MOVE: {
+					const position = this.previousClawTransform.armPosition.clone().lerp(this.movePosition, t);
+					this.claw.setPosition(position.x, position.z);
+					if (this.lerpTimer === 1) this.setClawState(ClawState.ATTACH);
+					break;
+				}
+
+				case ClawState.ATTACH:
+					this.lerpClaw(this.previousClawTransform, this.nextClawTransform, t);
+					if (this.lerpTimer === 1) {
+						const { piece, port } = this.attachmentTarget;
+						this.assemblingPiece.attachTo(piece, port);
+						this.setClawState(ClawState.RETURN);
+					}
+					break;
+
+				case ClawState.RETURN:
+					this.raiseClaw(t);
+					this.claw.setGrip(THREE.MathUtils.lerp(this.previousClawTransform.grip, 2/3, t));
+					if (this.lerpTimer === 1) this.setClawState(ClawState.IDLE);
+					break;
+
+				default:
+					break;
+			}
+		}
+	}
+
+	raiseClaw(t) {
+		const start = this.previousClawTransform;
+		this.claw.setExtension(THREE.MathUtils.lerp(start.extension, 0, t));
+		this.claw.setElbow(THREE.MathUtils.lerp(start.elbow.x, 0, t), start.elbow.y);
+		this.claw.setWrist(THREE.MathUtils.lerp(start.wrist.x, 0, t), THREE.MathUtils.lerp(start.wrist.y, 0, t));
+		const position = this.claw.getGrab().position;
+		position.x = start.position.x;
+		position.z = start.position.z;
+		this.claw.setGrabPosition(position);
+	}
+
+	getAttachmentRoll() {
+		const { piece, port } = this.attachmentTarget;
+		const object = this.assemblingPiece.object;
+		const pose = this.assemblingPiece.getAttachedPosition(piece, port);
+		const desiredPiece = new THREE.Matrix4().makeRotationFromEuler(pose.rotation)
+			.scale(object.getWorldScale(new THREE.Vector3())).setPosition(pose.position);
+		
+		const desiredWrist = desiredPiece.multiply(object.matrix.clone().invert());
+		const desiredX = new THREE.Vector3(1, 0, 0).transformDirection(desiredWrist)
+			.transformDirection(this.claw.arm.matrixWorld.clone().invert());
+		const { angles } = this.claw.getGrabTransform(this.nextClawTransform.position, this.nextClawTransform.direction);
+		const wristRotation = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(angles.elbowPitch, angles.elbowYaw, 0, 'YXZ'))
+			.multiply(new THREE.Matrix4().makeRotationX(angles.wristPitch));
+		const x = new THREE.Vector3(1, 0, 0).transformDirection(wristRotation);
+		const z = new THREE.Vector3(0, 0, 1).transformDirection(wristRotation);
+		return Math.atan2(-desiredX.dot(z), desiredX.dot(x));
+	}
+
+	lerpClaw(clawStart, clawEnd, t) {
+		const pos0 = clawStart.position.clone();
+		const pos1 = clawEnd.position.clone();
+
+		const pos = pos0.lerp(pos1, t);
+		const { angles } = this.claw.getGrabTransform(clawEnd.position, clawEnd.direction);
+		const yawDelta = THREE.MathUtils.euclideanModulo(angles.elbowYaw-clawStart.elbow.y+Math.PI, 2*Math.PI)-Math.PI;
+		const rollDelta = THREE.MathUtils.euclideanModulo((clawEnd.wristRoll ?? 0)-clawStart.wrist.y+Math.PI, 2*Math.PI)-Math.PI;
+		this.claw.setElbow(THREE.MathUtils.lerp(clawStart.elbow.x, angles.elbowPitch, t), clawStart.elbow.y + yawDelta*t);
+		this.claw.setWrist(THREE.MathUtils.lerp(clawStart.wrist.x, angles.wristPitch, t), clawStart.wrist.y + rollDelta*t);
+		this.claw.setGrabPosition(pos);
 	}
 }

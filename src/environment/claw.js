@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp } from 'three/src/math/MathUtils.js';
 
-const boxCount = 12;
+const boxCount = 13;
 const boxHeight = 2;
 const maxSize = 2;
 const minSize = 1.5;
@@ -16,6 +16,7 @@ const grabPointDistance = (Math.SQRT2 + 0.5) * Math.cos(Math.PI/8) + 0.85 * Math
 export class Claw {
 
     boxes = [];
+    grip = 2/3;
 
     constructor() {
         
@@ -142,6 +143,27 @@ export class Claw {
         this.extension = t;
     }
 
+    setExtensionHeight(y) {
+        const grabPoint = this.wrist.localToWorld(new THREE.Vector3(0, -grabPointDistance, 0));
+        const travelY = boxHeight*this.boxes.length*this.arm.matrixWorld.elements[5];
+        if (Math.abs(travelY) < 1e-10) return;
+        this.setExtension(this.extension + (grabPoint.y-y)/travelY);
+    }
+
+    getGrab() {
+        const position = this.wrist.localToWorld(new THREE.Vector3(0, -grabPointDistance, 0));
+        const direction = new THREE.Vector3(0, -1, 0).transformDirection(this.wrist.matrixWorld);
+        return { position, direction, grip: this.grip };
+    }
+
+    setGrabPosition(position) {
+        const rails = this.centerRail.parent;
+        const current = rails.worldToLocal(this.getGrab().position);
+        const target = rails.worldToLocal(position.clone());
+        this.setPosition(this.arm.position.x + target.x-current.x, this.centerRail.position.z + target.z-current.z);
+        this.setExtensionHeight(position.y);
+    }
+
     setGrip(t) {
         t = clamp(t, 0, 1);
 
@@ -149,6 +171,8 @@ export class Claw {
 
         this.finger1.rotation.set(angle, 0, 0);
         this.finger2.rotation.set(-angle, Math.PI, 0);
+
+        this.grip = t;
     }
 
     setPosition(x,z) {

@@ -31,6 +31,16 @@ export class Piece {
         return { position, direction, grip: this.grabbing.grip };
     }
 
+    getGrab() {
+        if (!this.grabbing) {
+            throw new Error('This piece has no grabbing point.');
+        }
+
+        const position = this.object.localToWorld(this.grabbing.point.clone());
+        const direction = this.grabbing.direction.clone().transformDirection(this.object.matrixWorld);
+        return { position, direction, grip: this.grabbing.grip };
+    }
+
     /**
      * World-space object pose at the named port, without moving this piece.
      * Preserves this piece's current world-space scale.
