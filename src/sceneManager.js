@@ -169,9 +169,15 @@ export class SceneManager {
 			specular: 0xbfbfbf
 		})
 
+		const lightMaterial = new THREE.MeshStandardMaterial({
+			color: 0x000000,
+			emissive: 0xff0000,
+			emissiveIntensity: 1
+		});
+
 		this.lasers = [-2, 2].map((xOffset, index) => {
-			const laser = new Laser(0.5, 3, material);
-			laser.object.position.set(-18+xOffset, 0.5, 10);
+			const laser = new Laser(0.75, 5, 0.3, material, lightMaterial);
+			laser.object.position.set(-18+xOffset, 0.75, 8);
 			this.scene.add(laser.object);
 
 			return laser;
