@@ -12,13 +12,14 @@ export class CutterWing extends Piece {
         const grabbing = new THREE.Vector3();
         sample(0, 0.45, top);
         sample(0, 0.65, weapon);
-        sample(0, 0.85, grabbing);
+        sample(0.45, 0.15, grabbing);
+        grabbing.add(new THREE.Vector3(0, 0, -width*0.2));
         const bottom = top.clone();
         bottom.y *= -1;
 
         super(
             { point: new THREE.Vector3(), direction: new THREE.Vector3(-1, 0, 0) },
-            { point: grabbing, direction: new THREE.Vector3(0, -1, 0), grip: 0.85 },
+            { point: grabbing, direction: new THREE.Vector3(0, 0, -1), grip: 1 },
             new Map([
                 ['thrusterTop', { point: top, direction: new THREE.Vector3(0, -1, 0) }],
                 ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, 1, 0) }],

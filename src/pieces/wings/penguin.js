@@ -9,16 +9,20 @@ export class PenguinWing extends Piece {
         const { geometry, sample } = createWing(length, width, height, frequency);
         const top = new THREE.Vector3();
         const weapon = new THREE.Vector3();
-        const grabbing = new THREE.Vector3();
         sample(0.125, 0.45, top);
         sample(0.125, 0.65, weapon);
-        sample(0.125, 0.85, grabbing);
         const bottom = top.clone();
         bottom.y *= -1;
 
+        const grabA = new THREE.Vector3();
+        const grabB = new THREE.Vector3();
+        sample(0.25, 0.5, grabA);
+        sample(0.5, 0.5, grabB);
+        const grabbing = grabA.lerp(grabB, 0.5);
+
         super(
             { point: new THREE.Vector3(), direction: new THREE.Vector3(-1, 0, 0) },
-            { point: grabbing, direction: new THREE.Vector3(0, -1, 0), grip: 0.8 },
+            { point: grabbing, direction: new THREE.Vector3(0, 0, -1), grip: 0.9 },
             new Map([
                 ['thrusterTop', { point: top, direction: new THREE.Vector3(0, -1, 0) }],
                 ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, 1, 0) }],

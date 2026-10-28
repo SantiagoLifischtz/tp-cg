@@ -23,14 +23,14 @@ export const ClawState = Object.freeze({
 	IDLE: 6
 });
 
-const animationSpeed = 0.7;
+const animationSpeed = 1;
 
 export class SceneManager {
 
 	timer = new Timer();
 	clawState = ClawState.IDLE;
 	lerpTimer = 0;
-	clawTimeCurves = Object.fromEntries(Object.values(ClawState).map(state => [state, t => t]));
+	clawTimeCurves = Object.fromEntries(Object.values(ClawState).map(state => [state, t => 3*t**2 - 2*t**3]));
 
 	constructor(scene, params) {
 		const light = new THREE.DirectionalLight(0xffffff, 3);

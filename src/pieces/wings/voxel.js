@@ -9,7 +9,6 @@ export class VoxelWing extends Piece {
 
     constructor(cubeScale, yVariation, xSeparation = 0, zSeparation = 0, material) {
         const { geometry, centers } = createWing(cubeScale, yVariation, xSeparation, zSeparation);
-        // Pick actual cubes so ports and the grip follow their randomized height.
         const root = centers.get('0,0').clone();
         root.x -= cubeScale.x/2;
         const top = centers.get('3,3').clone();
@@ -18,12 +17,11 @@ export class VoxelWing extends Piece {
         bottom.y -= cubeScale.y/2;
         const weapon = centers.get('4,3').clone();
         weapon.y += cubeScale.y/2;
-        const grabbing = centers.get('6,3').clone();
-        grabbing.y += cubeScale.y/2;
+        const grabbing = centers.get('3,1').clone();
 
         super(
             { point: root, direction: new THREE.Vector3(-1, 0, 0) },
-            { point: grabbing, direction: new THREE.Vector3(0, -1, 0), grip: 0.5 },
+            { point: grabbing, direction: new THREE.Vector3(0, 0, -1), grip: 0.8 },
             new Map([
                 ['thrusterTop', { point: top, direction: new THREE.Vector3(0, -1, 0) }],
                 ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, 1, 0) }],
