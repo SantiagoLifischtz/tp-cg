@@ -39,6 +39,7 @@ export class SceneManager {
 	constructor(scene, params) {
 		const light = new THREE.DirectionalLight(0xffffff, 1);
 		this.scene = scene;
+		scene.background = Textures.sky;
 
 		light.position.set(-1, 1, 1);
 		scene.add(light);

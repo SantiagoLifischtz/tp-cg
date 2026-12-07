@@ -1,11 +1,30 @@
-import { RepeatWrapping, SRGBColorSpace, TextureLoader } from "three";
+import { CubeTexture, ImageLoader, RepeatWrapping, SRGBColorSpace, TextureLoader } from "three";
 
 class TextureManager {
 
     constructor() {
         
         const loader = new TextureLoader();
-        loader.setPath('textures/')
+        loader.setPath('textures/');
+
+        this.sky = new CubeTexture();
+        this.sky.colorSpace = SRGBColorSpace;
+        new ImageLoader().setPath('textures/').load('sky-cubemap.png', image => {
+            const size = image.width/3;
+            const faces = [[2, 1], [0, 1], [1, 0], [1, 2], [1, 1], [1, 3]];
+            this.sky.images = faces.map(([x, y], index) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = canvas.height = size;
+                const context = canvas.getContext('2d');
+                if (index === 5) {
+                    context.translate(size, size);
+                    context.rotate(Math.PI);
+                }
+                context.drawImage(image, x*size, y*size, size, size, 0, 0, size, size);
+                return canvas;
+            });
+            this.sky.needsUpdate = true;
+        });
 
         this.dashboard = loader.load('dashboard.png');
         this.dashboard.colorSpace = SRGBColorSpace;
