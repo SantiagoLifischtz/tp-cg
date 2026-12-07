@@ -10,6 +10,7 @@ const params = {
 	curvature: 0,
 	maxHeightVariation: 0,
 	holeFrequency: 0,
+	bulgePos: 0,
 
 	wingType: "cutter",
 	thrusterType: "tube",
@@ -49,8 +50,9 @@ function createUI() {
 	gui.add(params, "curvature", 0, 1, 0.01).onFinishChange(rebuild);
 	gui.add(params, "maxHeightVariation", 0, 1, 0.01).onFinishChange(rebuild);
 	gui.add(params, "holeFrequency", 0, 10, 0.1).onFinishChange(rebuild);
+	gui.add(params, "bulgePos", 0, 1, 0.01).onFinishChange(rebuild);
 
-	gui.add(params, "wingType", ["cutter", "voxel", "penguin"]);
+	gui.add(params, "wingType", ["cutter", "voxel", "penguin", "plane"]);
 	gui.add(params, "thrusterType", ["tube", "triangle", "gravitational"]);
 	gui.add(params, "weaponType", ["lasers", "minigun"]);
 

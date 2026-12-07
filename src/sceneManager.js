@@ -4,6 +4,7 @@ import { CutterWing } from './pieces/wings/cutter.js';
 import { clamp } from 'three/src/math/MathUtils.js';
 import { VoxelWing } from './pieces/wings/voxel.js';
 import { PenguinWing } from './pieces/wings/penguin.js';
+import { PlaneWing } from './pieces/wings/plane.js';
 import { TriangleThruster } from './pieces/thrusters/triangle.js';
 import { TubeThruster } from './pieces/thrusters/tube.js';
 import { GravitationalThruster } from './pieces/thrusters/gravitational.js'
@@ -158,18 +159,21 @@ export class SceneManager {
 			() => new CutterWing(6, 3, 0.6, 6*clamp(params.curvature, 0, 1), wingMaterial),
 			() => new VoxelWing(new THREE.Vector3(1, 1, 1), params.maxHeightVariation, 0, 0, wingMaterial),
 			() => new PenguinWing(6, 3, 1, params.holeFrequency, wingMaterial),
+			() => new PlaneWing(8, 3, 0.2, 0.8, params.bulgePos, wingMaterial),
 		];
 
 		this.wings = wingFactories.flatMap(createWing => [createWing(), createWing()]);
+		const spacing = 30/(this.wings.length-1);
 		this.wings.forEach((wing, index) => {
 
 			const row = Math.floor(index);
 			wing.object.scale.x = index % 2 === 0 ? 1 : -1;
-			wing.object.rotation.set(-Math.PI/2, 0, 0);
+			// Plane wings are grabbed from the back (-Z), so store that side up.
+			wing.object.rotation.set(wing instanceof PlaneWing ? Math.PI/2 : -Math.PI/2, 0, 0);
 
 			const bounds = new THREE.Box3().setFromObject(wing.object, true);
 			const center = bounds.getCenter(new THREE.Vector3());
-			wing.object.position.set(16-center.x, -bounds.min.y, 6*row-center.z-15);
+			wing.object.position.set(16-center.x, -bounds.min.y, spacing*row-center.z-15);
 			this.scene.add(wing.object);
 		});
 	}
@@ -216,6 +220,7 @@ export class SceneManager {
 			["cutter", [this.wings[0], this.wings[1]]],
 			["voxel", [this.wings[2], this.wings[3]]],
 			["penguin", [this.wings[4], this.wings[5]]],
+			["plane", [this.wings[6], this.wings[7]]],
 			["tube", this.tubeThrusters],
 			["triangle", this.triangleThrusters],
 			["gravitational", this.gravitationalThrusters],
