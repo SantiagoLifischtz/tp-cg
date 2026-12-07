@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
+import { BufferGeometryUtils, ConvexGeometry, ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { Piece } from './piece.js';
 import { clamp } from 'three/src/math/MathUtils.js';
 
@@ -7,12 +7,14 @@ export class Fuselage extends Piece {
 
     constructor(backLength, middleSize, material, windshieldMaterial) {
         const radius = middleSize.x/2;
+        const totalLength = backLength+middleSize.z+radius;
         const halfHeight = middleSize.y/2;
-        const backZ = -(backLength+middleSize.z+radius)/2;
+        const backZ = -totalLength/2;
         const wingZ = backZ + backLength;
         const sideX = radius*Math.SQRT1_2;
         const sideY = halfHeight + Math.sqrt(radius*radius-sideX*sideX);
         const weaponZ = backZ + backLength;
+        const frontZ = totalLength/2;
 
         super(
             null,
@@ -36,6 +38,10 @@ export class Fuselage extends Piece {
         const stabilizer = new THREE.Mesh(getStabilizerGeometry(0.6, 2, 2.5, 0.8), material);
         stabilizer.position.set(0, halfHeight+radius-0.05, backZ+1);
         this.object.add(stabilizer);
+
+        const dashboard = new THREE.Mesh(getDashboardGeometry(radius*0.8, radius*0.4, 1.5), material);
+        dashboard.position.setZ(frontZ-radius*0.8)
+        this.object.add(dashboard);
 
         const backLandingGear = new THREE.Group();
         const frontLandingGear = new THREE.Group();
@@ -229,4 +235,18 @@ function getStabilizerGeometry(width, length, height, slope) {
         .rotateX(Math.PI/2)
         .rotateY(-Math.PI/2);
     return BufferGeometryUtils.mergeGeometries([surface, cover]);
+}
+
+function getDashboardGeometry(width, height, length) {
+
+    const geometry = new ConvexGeometry([
+        new THREE.Vector3(width, 0, -0.75*length),
+        new THREE.Vector3(-width, 0, -0.75*length),
+        new THREE.Vector3(0.6*width, height, -0.55*length),
+        new THREE.Vector3(-0.6*width, height, -0.55*length),
+        new THREE.Vector3(0.5*width, 0, 0.75*length),
+        new THREE.Vector3(-0.5*width, 0, 0.75*length),
+    ]);
+
+    return geometry;
 }
