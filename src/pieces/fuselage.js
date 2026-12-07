@@ -97,7 +97,10 @@ function createGeometry(backLength, middleSize) {
     const func2 = getMiddleSamplingFunction(middleSize);
     
     const back = new ParametricGeometry(func1, 64, 64);
-    const middle = new ParametricGeometry(func2, 64, 64);
+    const middle = BufferGeometryUtils.mergeGeometries([
+        new ParametricGeometry(getMiddleSamplingFunction(middleSize, true), 1, 64),
+        new ParametricGeometry(func2, 64, 64),
+    ]);
 
     middle.translate(0, 0, backLength);
 
@@ -129,7 +132,7 @@ function getBackSamplingFunction(backShape, backFinalShape, backLength) {
     }
 }
 
-function getMiddleSamplingFunction(middleSize) {
+function getMiddleSamplingFunction(middleSize, top = false) {
 
     const middleShape = new THREE.Shape()
         .moveTo(middleSize.x, 0)
@@ -139,8 +142,9 @@ function getMiddleSamplingFunction(middleSize) {
         .lineTo(middleSize.x, 0)
         .closePath();
 
+    const corner = middleShape.curves[0].getLength()/middleShape.getLength();
     return function(u,v,target) {
-        const shapePos = middleShape.getPointAt(u);
+        const shapePos = middleShape.getPoint(top ? u*corner : corner+u*(1-corner));
         target.set(shapePos.x, shapePos.y, v*middleSize.z)
     }
 }
