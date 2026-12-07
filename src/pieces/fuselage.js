@@ -5,7 +5,7 @@ import { clamp } from 'three/src/math/MathUtils.js';
 
 export class Fuselage extends Piece {
 
-    constructor(backLength, middleSize, material, windshieldMaterial) {
+    constructor(backLength, middleSize, materials) {
         const radius = middleSize.x/2;
         const totalLength = backLength+middleSize.z+radius;
         const halfHeight = middleSize.y/2;
@@ -29,19 +29,30 @@ export class Fuselage extends Piece {
                 ['weaponRight', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(sideX, -sideY, 0) }],
             ])
         );
-        this.object.add(new THREE.Mesh(createGeometry(backLength, middleSize), material));
+        this.object.add(new THREE.Mesh(createGeometry(backLength, middleSize), materials.base));
 
-        const windshield = getWindshield(middleSize, windshieldMaterial);
+        const windshield = getWindshield(middleSize, materials.windshield);
         windshield.position.setZ(backZ+backLength);
         this.object.add(windshield);
 
-        const stabilizer = new THREE.Mesh(getStabilizerGeometry(0.6, 2, 2.5, 0.8), material);
+        const stabilizer = new THREE.Mesh(getStabilizerGeometry(0.6, 2, 2.5, 0.8), materials.base);
         stabilizer.position.set(0, halfHeight+radius-0.05, backZ+1);
         this.object.add(stabilizer);
 
-        const dashboard = new THREE.Mesh(getDashboardGeometry(radius*0.8, radius*0.4, 1.5), material);
-        dashboard.position.setZ(frontZ-radius*0.8)
-        this.object.add(dashboard);
+        const dashboardWidth = radius*0.8;
+        const dashboardHeight = radius*0.4;
+        const dashboardLength = 1.5;
+        const dashboardBase = new THREE.Mesh(getDashboardGeometry(dashboardWidth, dashboardHeight, dashboardLength), materials.dashboardBase);
+        dashboardBase.position.setZ(frontZ-radius*0.8)
+        this.object.add(dashboardBase);
+
+        const dashboard = new THREE.Mesh(
+            new THREE.PlaneGeometry(1.2*dashboardWidth, Math.hypot(dashboardHeight, 0.2*dashboardLength)),
+            materials.dashboard
+        );
+        dashboard.rotation.set(Math.atan2(0.2*dashboardLength, dashboardHeight), Math.PI, 0);
+        dashboard.position.set(0, dashboardHeight/2, -0.65*dashboardLength-1e-3);
+        dashboardBase.add(dashboard);
 
         const backLandingGear = new THREE.Group();
         const frontLandingGear = new THREE.Group();
@@ -50,7 +61,7 @@ export class Fuselage extends Piece {
         const legY = -halfHeight-radius-legSize/4;
         const parallelepiped = parallelepipedGeometry(legSize, 2*legSize, legSize, 0, -1);
 
-        const frontLeg = new THREE.Mesh(parallelepiped, material);
+        const frontLeg = new THREE.Mesh(parallelepiped, materials.base);
         frontLeg.position.set(0, legY, backZ+backLength+middleSize.z);
 
         const leftBackLeg = frontLeg.clone();

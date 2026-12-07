@@ -13,6 +13,7 @@ import { buildHangar } from './environment/hangar';
 import { Fuselage } from './pieces/fuselage.js';
 import { Claw } from './environment/claw';
 import { Minigun } from './pieces/weapons/minigun.js'
+import { Textures } from './textures.js'
 
 export const ClawState = Object.freeze({
 	FIND: 0,
@@ -60,7 +61,8 @@ export class SceneManager {
 	}
 
 	addFuselage() {
-		const material = new THREE.MeshPhongMaterial({
+		
+		const baseMaterial = new THREE.MeshPhongMaterial({
 			color: 0x4f4f4f,
 			specular: 0xffffff,
 		})
@@ -71,13 +73,29 @@ export class SceneManager {
 			transparent: true,
 			opacity: 0.5,
 			side: THREE.DoubleSide,
-		})
+		});
+
+		const dashboardBaseMaterial = new THREE.MeshPhongMaterial({
+			color: 0x767b8e
+		});
+
+		const dashboardMaterial = new THREE.MeshPhongMaterial({
+			map: Textures.dashboard,
+			color: 0xffffff
+		});
 
 		const radius = 4;
 		const ySize = 0;
 		const height = radius+ySize/2+0.65;
 
-		this.fuselage = new Fuselage(6, new THREE.Vector3(radius, ySize, radius), material, glass);
+		const materials = {
+			base: baseMaterial,
+			windshield: glass,
+			dashboardBase: dashboardBaseMaterial,
+			dashboard: dashboardMaterial
+		}
+
+		this.fuselage = new Fuselage(6, new THREE.Vector3(radius, ySize, radius), materials);
 		this.fuselage.object.position.setY(height);
 		this.scene.add(this.fuselage.object);
 	}
@@ -168,7 +186,6 @@ export class SceneManager {
 
 			const row = Math.floor(index);
 			wing.object.scale.x = index % 2 === 0 ? 1 : -1;
-			// Plane wings are grabbed from the back (-Z), so store that side up.
 			wing.object.rotation.set(wing instanceof PlaneWing ? Math.PI/2 : -Math.PI/2, 0, 0);
 
 			const bounds = new THREE.Box3().setFromObject(wing.object, true);
