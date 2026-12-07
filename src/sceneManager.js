@@ -63,9 +63,17 @@ export class SceneManager {
 	addFuselage() {
 		
 		const baseMaterial = new THREE.MeshPhongMaterial({
-			color: 0x4f4f4f,
-			specular: 0xffffff,
+			color: 0xffffff,
+			specular: 0x3f3f3f,
+			map: Textures.boltedMetal,
+			normalMap: Textures.boltedMetalNormals
 		})
+
+		const backMaterial = baseMaterial.clone();
+		backMaterial.map = baseMaterial.map.clone();
+		backMaterial.map.repeat.set(0.25,0.25);
+		backMaterial.normalMap = baseMaterial.normalMap.clone();
+		backMaterial.normalMap.repeat.set(0.25,0.25);
 
 		const glass = new THREE.MeshPhongMaterial({
 			color: 0x000000,
@@ -76,13 +84,21 @@ export class SceneManager {
 		});
 
 		const dashboardBaseMaterial = new THREE.MeshPhongMaterial({
-			color: 0x767b8e
+			color: 0x767b8e,
+			map: Textures.scifiMetal,
+			normalMap: Textures.scifiMetalNormals
 		});
+		dashboardBaseMaterial.color.multiplyScalar(1.6);
 
 		const dashboardMaterial = new THREE.MeshPhongMaterial({
 			map: Textures.dashboard,
 			color: 0xffffff
 		});
+
+		const plainMaterial = new THREE.MeshPhongMaterial({
+			color: 0x4f4f4f,
+			specular: 0xffffff,
+		})
 
 		const radius = 4;
 		const ySize = 0;
@@ -90,9 +106,12 @@ export class SceneManager {
 
 		const materials = {
 			base: baseMaterial,
+			back: backMaterial,
 			windshield: glass,
 			dashboardBase: dashboardBaseMaterial,
-			dashboard: dashboardMaterial
+			dashboard: dashboardMaterial,
+			stabilizer: plainMaterial,
+			legs: plainMaterial,
 		}
 
 		this.fuselage = new Fuselage(6, new THREE.Vector3(radius, ySize, radius), materials);

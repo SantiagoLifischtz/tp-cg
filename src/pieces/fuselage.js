@@ -29,13 +29,16 @@ export class Fuselage extends Piece {
                 ['weaponRight', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(sideX, -sideY, 0) }],
             ])
         );
-        this.object.add(new THREE.Mesh(createGeometry(backLength, middleSize), materials.base));
+        const { geometry, backCover, middleCover } = createGeometry(backLength, middleSize);
+        this.object.add(new THREE.Mesh(geometry, materials.base));
+        this.object.add(new THREE.Mesh(backCover, materials.back));
+        this.object.add(new THREE.Mesh(middleCover, materials.back));
 
         const windshield = getWindshield(middleSize, materials.windshield);
         windshield.position.setZ(backZ+backLength);
         this.object.add(windshield);
 
-        const stabilizer = new THREE.Mesh(getStabilizerGeometry(0.6, 2, 2.5, 0.8), materials.base);
+        const stabilizer = new THREE.Mesh(getStabilizerGeometry(0.6, 2, 2.5, 0.8), materials.stabilizer);
         stabilizer.position.set(0, halfHeight+radius-0.05, backZ+1);
         this.object.add(stabilizer);
 
@@ -61,7 +64,7 @@ export class Fuselage extends Piece {
         const legY = -halfHeight-radius-legSize/4;
         const parallelepiped = parallelepipedGeometry(legSize, 2*legSize, legSize, 0, -1);
 
-        const frontLeg = new THREE.Mesh(parallelepiped, materials.base);
+        const frontLeg = new THREE.Mesh(parallelepiped, materials.legs);
         frontLeg.position.set(0, legY, backZ+backLength+middleSize.z);
 
         const leftBackLeg = frontLeg.clone();
@@ -136,9 +139,11 @@ function createGeometry(backLength, middleSize) {
     const frontBottom = new THREE.SphereGeometry(middleSize.x, 64, 64, 0, Math.PI, Math.PI/2, Math.PI/2);
     frontBottom.translate(0, -middleSize.y, backLength + middleSize.z);
 
-    const merged = BufferGeometryUtils.mergeGeometries([backCover, back, middleCover, middle, frontMiddle, frontBottom, frontCover]);
+    const merged = BufferGeometryUtils.mergeGeometries([back, middle, frontMiddle, frontBottom, frontCover]);
     merged.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
-    return merged;
+    backCover.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
+    middleCover.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
+    return { geometry: merged, backCover, middleCover };
 }
 
 function getBackSamplingFunction(backShape, backFinalShape, backLength) {
@@ -258,6 +263,22 @@ function getDashboardGeometry(width, height, length) {
         new THREE.Vector3(0.5*width, 0, 0.75*length),
         new THREE.Vector3(-0.5*width, 0, 0.75*length),
     ]);
+
+    const positions = geometry.attributes.position;
+    const normals = geometry.attributes.normal;
+    const uvs = [];
+    for (let i = 0; i < positions.count; i++) {
+        const x = positions.getX(i)/(2*width)+0.5;
+        const y = positions.getY(i)/height;
+        const z = positions.getZ(i)/(1.5*length)+0.5;
+        const nx = Math.abs(normals.getX(i));
+        const ny = Math.abs(normals.getY(i));
+        const nz = Math.abs(normals.getZ(i));
+        if (nx > ny && nx > nz) uvs.push(z, y);
+        else if (ny > nz) uvs.push(x, z);
+        else uvs.push(x, y);
+    }
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
 
     return geometry;
 }
