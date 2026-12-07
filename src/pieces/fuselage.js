@@ -33,6 +33,10 @@ export class Fuselage extends Piece {
         windshield.position.setZ(backZ+backLength);
         this.object.add(windshield);
 
+        const stabilizer = new THREE.Mesh(getStabilizerGeometry(0.6, 2, 2.5, 0.8), material);
+        stabilizer.position.set(0, halfHeight+radius-0.05, backZ+1);
+        this.object.add(stabilizer);
+
         const backLandingGear = new THREE.Group();
         const frontLandingGear = new THREE.Group();
 
@@ -200,4 +204,25 @@ function parallelepipedGeometry(x, y, z, shearX, shearZ) {
     geometry.computeVertexNormals();
 
     return geometry;
+}
+
+function getStabilizerGeometry(width, length, height, slope) {
+
+    const profile = new THREE.Shape()
+        .moveTo(-length/2, width/2)
+        .quadraticCurveTo(0, width/2, length/2, 0)
+        .quadraticCurveTo(0, -width/2, -length/2, -width/2)
+        .lineTo(-length/2, width/2)
+        .closePath();
+
+    const surface = new ParametricGeometry((u, v, target) => {
+        const point = profile.getPointAt(u);
+        const y = v*height;
+        target.set(-point.y*(1-v), y, point.x-y*slope);
+    }, 100, 50);
+
+    const cover = new THREE.ShapeGeometry(profile, 100)
+        .rotateX(Math.PI/2)
+        .rotateY(-Math.PI/2);
+    return BufferGeometryUtils.mergeGeometries([surface, cover]);
 }
