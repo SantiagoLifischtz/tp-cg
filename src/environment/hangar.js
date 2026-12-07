@@ -1,10 +1,20 @@
 import * as THREE from 'three';
+import { Textures } from '../textures';
+
 
 export function buildHangar(transparent = true) {
 
     const hangar = new THREE.Group();
 
     const floorMat = new THREE.MeshStandardMaterial({
+        color: 0x7f7f7f,
+        metalness: 1,
+        transparent: transparent,
+        opacity: 0.2,
+        map: Textures.floor,
+        normalMap: Textures.floorNormals
+    })
+    const ceilingMat = new THREE.MeshStandardMaterial({
         color: 0x3f3f3f,
         metalness: 1,
         transparent: transparent,
@@ -12,9 +22,9 @@ export function buildHangar(transparent = true) {
     })
     const wallMat = new THREE.MeshStandardMaterial({
         color: 0x5f5f5f,
-        metalness: 1,
         transparent: transparent,
-        opacity: 0.2
+        opacity: 0.2,
+        map: Textures.crossBeams,
     })
 
     const floor = new THREE.Mesh(new THREE.BoxGeometry(62, 1, 62), floorMat);
@@ -25,19 +35,24 @@ export function buildHangar(transparent = true) {
     wall1.position.set(0, 13.25, -30.5);
     hangar.add(wall1);
 
-    const wall2 = new THREE.Mesh(new THREE.BoxGeometry(1, 26.5, 62), wallMat);
+    const wall2 = new THREE.Mesh(new THREE.BoxGeometry(1, 26.5, 60), wallMat);
     const wall3 = wall2.clone();
     wall2.position.set(-30.5, 13.25, 0);
     wall3.position.set(30.5, 13.25, 0);
     hangar.add(wall2).add(wall3);
 
-    const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(10, 26.5, 1), wallMat);
+    const frontWallMat = wallMat.clone();
+    frontWallMat.map = frontWallMat.map.clone();
+    frontWallMat.map.repeat.set(1/3,1);
+
+    const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(10, 26.5, 1), frontWallMat);
     frontLeft.position.set(-25, 13.25, 30.5);
     const frontRight = frontLeft.clone();
     frontRight.position.setX(25);
     hangar.add(frontLeft).add(frontRight);
 
     const roof = floor.clone();
+    roof.material = ceilingMat;
     roof.position.setY(27);
     hangar.add(roof);
 
@@ -58,7 +73,14 @@ export function buildHangar(transparent = true) {
     lightBar2.position.setX(28.5);
     roof.add(lightBar2);
 
-    const platform = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20), wallMat);
+    const platformMat = new THREE.MeshPhongMaterial({
+        color: 0x7f7f7f,
+        map: Textures.scifiMetalComplex,
+        transparent: transparent,
+        opacity: 0.2
+    });
+
+    const platform = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20), platformMat);
     platform.position.setY(1);
     floor.add(platform);
 

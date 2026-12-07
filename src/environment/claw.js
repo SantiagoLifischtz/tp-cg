@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp } from 'three/src/math/MathUtils.js';
+import { Textures } from '../textures';
 
 const boxCount = 13;
 const boxHeight = 2;
@@ -25,9 +26,16 @@ export class Claw {
         const armMaterial = new THREE.MeshStandardMaterial({
             color: 0xbfbfbf,
             metalness: 1,
-        })
+        });
 
-        const rails = this.buildRails(armMaterial);
+        const metalMat = new THREE.MeshPhongMaterial({
+            color: 0x7f7f7f,
+            map: Textures.scifiMetalComplex
+        });
+        metalMat.map = metalMat.map.clone();
+        metalMat.map.repeat.set(10,0.1);
+
+        const rails = this.buildRails(metalMat);
         this.object.add(rails.group);
 
         const arm = new THREE.Group();

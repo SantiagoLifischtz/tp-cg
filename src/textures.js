@@ -24,6 +24,13 @@ class TextureManager {
 
         this.floor = loader.load('floor.png');
         this.floor.colorSpace = SRGBColorSpace;
+        this.floor.center.set(0.5, 0.5);
+        this.floor.rotation = -Math.PI/2
+
+        this.floorNormals = loader.load('floor-normal.png');
+        this.floorNormals.colorSpace = SRGBColorSpace;
+        this.floorNormals.center.set(0.5, 0.5);
+        this.floorNormals.rotation = -Math.PI/2
 
         this.boltedMetal = loader.load('bolted-metal.png');
         this.boltedMetal.colorSpace = SRGBColorSpace;
@@ -39,6 +46,20 @@ class TextureManager {
 
         this.scifiMetalComplex = loader.load('sci-fi-metal.png');
         this.scifiMetalComplex.colorSpace = SRGBColorSpace;
+        this.scifiMetalComplex.wrapS = RepeatWrapping;
+        this.scifiMetalComplex.wrapT = RepeatWrapping;
+
+        this.crossBeams = loader.load('metal-cross-beams.png');
+        this.crossBeams.colorSpace = SRGBColorSpace;
+        this.crossBeams.wrapS = RepeatWrapping;
+        this.crossBeams.wrapT = RepeatWrapping;
+        this.crossBeams.repeat.set(5/3,1);
+
+        this.crossBeamsNormals = loader.load('metal-cross-beams-normal.png');
+        this.crossBeamsNormals.colorSpace = SRGBColorSpace;
+        this.crossBeamsNormals.wrapS = RepeatWrapping;
+        this.crossBeamsNormals.wrapT = RepeatWrapping;
+        this.crossBeamsNormals.repeat.set(5/3,1);
     }
 }
 
