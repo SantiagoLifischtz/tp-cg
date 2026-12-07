@@ -79,6 +79,11 @@ class TextureManager {
         this.crossBeamsNormals.wrapS = RepeatWrapping;
         this.crossBeamsNormals.wrapT = RepeatWrapping;
         this.crossBeamsNormals.repeat.set(5/3,1);
+
+        this.earth = loader.load('earth.png');
+        this.earth.colorSpace = SRGBColorSpace;
+
+        this.glow = loader.load('radial-gradient.png');
     }
 }
 

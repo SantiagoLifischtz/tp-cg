@@ -274,7 +274,8 @@ function getDashboardGeometry(width, height, length) {
         const nx = Math.abs(normals.getX(i));
         const ny = Math.abs(normals.getY(i));
         const nz = Math.abs(normals.getZ(i));
-        if (nx > ny && nx > nz) uvs.push(z, y);
+        if (nx < 1e-6 && normals.getZ(i) < 0) uvs.push(2*x, 0.5*y);
+        else if (nx > ny && nx > nz) uvs.push(z, y);
         else if (ny > nz) uvs.push(x, z);
         else uvs.push(x, y);
     }

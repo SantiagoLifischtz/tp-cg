@@ -14,6 +14,7 @@ import { Fuselage } from './pieces/fuselage.js';
 import { Claw } from './environment/claw';
 import { Minigun } from './pieces/weapons/minigun.js'
 import { Textures } from './textures.js'
+import { getEarth, getSun } from './environment/space.js';
 
 export const ClawState = Object.freeze({
 	FIND: 0,
@@ -41,7 +42,7 @@ export class SceneManager {
 		this.scene = scene;
 		scene.background = Textures.sky;
 
-		light.position.set(-1, 1, 1);
+		light.position.set(-2000, 500, -5000);
 		scene.add(light);
 
 		this.addFuselage();
@@ -59,6 +60,19 @@ export class SceneManager {
 
 		this.addMinigun();
 		this.addLasers();
+		this.buildEnvironment();
+	}
+
+	buildEnvironment() {
+		const earth = getEarth(1000);
+		earth.position.set(500, 0, 2000);
+		this.scene.add(earth);
+		this.earth = earth;
+
+		const sun = getSun(100);
+		sun.position.set(-2000, 500, -5000);
+		this.scene.add(sun);
+		this.sun = sun;
 	}
 
 	addFuselage() {
@@ -89,11 +103,13 @@ export class SceneManager {
 			map: Textures.scifiMetal,
 			normalMap: Textures.scifiMetalNormals
 		});
-		dashboardBaseMaterial.color.multiplyScalar(1.6);
+		dashboardBaseMaterial.color.multiplyScalar(3);
 
 		const dashboardMaterial = new THREE.MeshPhongMaterial({
 			map: Textures.dashboard,
-			color: 0xffffff
+			color: 0xffffff,
+			transparent: true,
+			opacity: 1
 		});
 
 		const plainMaterial = new THREE.MeshPhongMaterial({
@@ -341,6 +357,8 @@ export class SceneManager {
 	animate() {
 		this.timer.update();
 		const dt = this.timer.getDelta();
+
+		this.earth.rotateY(dt*0.05);
 
 		if (this.animationStarted) {
 			this.lerpTimer = Math.min(1, this.lerpTimer + dt * animationSpeed);
