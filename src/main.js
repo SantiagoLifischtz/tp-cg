@@ -8,7 +8,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/Addons.js';
 import { Textures } from './textures.js';
 let scene, renderer, container, sceneManager, cameraManager;
 const cameraClock = new THREE.Clock();
-const hangarLights = { sideLights: true, roofLights: true, ceilingLights: true, floorLights: true };
+const hangarLights = { sideLights: true, roofLights: true, frontSpotLight: true, backSpotLight: true, floorLights: true };
 
 const params = {
 	...defaultPieceParameters,
@@ -83,7 +83,8 @@ function createUI() {
 	for (const [name, label] of Object.entries({
 		sideLights: 'Blue side lights',
 		roofLights: 'Roof point lights',
-		ceilingLights: 'Ceiling spotlights',
+		frontSpotLight: 'Front spot light',
+		backSpotLight: 'Back spot light',
 		floorLights: 'Floor lights',
 	})) {
 		gui.add(hangarLights, name).name(label).onChange(visible => {

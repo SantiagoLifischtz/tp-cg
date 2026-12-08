@@ -5,7 +5,7 @@ import { Textures } from '../textures';
 export function buildHangar(transparent = true) {
 
     const hangar = new THREE.Group();
-    const lightObjects = { sideLights: [], roofLights: [], ceilingLights: [], floorLights: [] };
+    const lightObjects = { sideLights: [], roofLights: [], frontSpotLight: [], backSpotLight: [], floorLights: [] };
 
     const floorMat = new THREE.MeshStandardMaterial({
         color: 0x4f4f4f,
@@ -182,7 +182,8 @@ export function buildHangar(transparent = true) {
     ceilingLightBox2.add(spotLight2);
 
     roof.add(ceilingLightBox).add(ceilingLightBox2);
-    lightObjects.ceilingLights.push(...ceilingLightBox.children, ...ceilingLightBox2.children);
+    lightObjects.frontSpotLight.push(...ceilingLightBox2.children);
+    lightObjects.backSpotLight.push(...ceilingLightBox.children);
 
     hangar.lightGroups = {};
     for (const [name, objects] of Object.entries(lightObjects)) {
