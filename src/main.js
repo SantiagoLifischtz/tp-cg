@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { Timer } from 'three/addons/misc/Timer.js';
 import * as dat from 'dat.gui';
 import { CameraManager, cameraViews } from './cameraManager.js';
 
@@ -9,7 +8,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/Addons.js';
 import { Textures } from './textures.js';
 import { ShipController } from './shipController.js';
 let scene, renderer, container, sceneManager, cameraManager, shipController;
-const frameTimer = new Timer();
+const cameraClock = new THREE.Clock();
 const pilotKeys = new Set();
 let leftClick = false;
 const hangarLights = { sideLights: true, roofLights: true, frontSpotLight: true, backSpotLight: true, floorLights: true };
@@ -40,13 +39,13 @@ function setupThreeJs() {
 
 	window.addEventListener('resize', onResize);
 	window.addEventListener('keydown', event => {
-		if (event.metaKey || event.altKey) return;
+		if (event.metaKey || event.ctrlKey) return;
 		if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-		if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ControlLeft', 'ShiftLeft', 'ShiftRight'].includes(event.code)) {
+		if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'AltLeft', 'ShiftLeft'].includes(event.code)) {
 			pilotKeys.add(event.code);
 			if (canPilot()) event.preventDefault();
 		}
-		if (event.ctrlKey) return;
+		if (event.altKey) return;
 		if (!['Space', 'KeyT'].includes(event.code) || event.repeat) return;
 		event.preventDefault();
 		if (event.code === 'KeyT') sceneManager.toggleLandingGear();
@@ -143,15 +142,14 @@ function onResize() {
 
 function animate() {
 	requestAnimationFrame(animate);
-	frameTimer.update();
-	const delta = frameTimer.getDelta();
+	const delta = cameraClock.getDelta();
 	sceneManager.animate();
 	shipController.update(delta, {
 		w: pilotKeys.has('KeyW'),
 		a: pilotKeys.has('KeyA'),
 		s: pilotKeys.has('KeyS'),
 		d: pilotKeys.has('KeyD'),
-		leftCtrl: pilotKeys.has('ControlLeft'),
+		leftAlt: pilotKeys.has('AltLeft'),
 		shift: pilotKeys.has('ShiftLeft'),
 		leftClick,
 	}, !canPilot());
