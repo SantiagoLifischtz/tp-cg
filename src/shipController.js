@@ -34,6 +34,8 @@ export class ShipController {
         let inputting = false;
 
         if (!controlsOff) {
+
+            inputting = inputs.leftAlt || inputs.shift || inputs.s || inputs.w || inputs.a || inputs.d;
             
             if (inputs.leftAlt) {
                 this.speed += accel * delta;
@@ -56,7 +58,11 @@ export class ShipController {
                 this.rollSpeed -= angularAccel * delta;
             }
 
-            inputting = inputs.leftAlt || inputs.shift || inputs.s || inputs.w || inputs.a || inputs.d;
+            if (inputs.leftClick) {
+                console.log("click");
+            }
+
+            this.fuselage.weapons.forEach(w => w.setActive(inputs.leftClick));
         }
 
         this.physicsStep(delta, inputting);

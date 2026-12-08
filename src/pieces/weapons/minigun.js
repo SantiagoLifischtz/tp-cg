@@ -3,14 +3,28 @@ import { Timer } from 'three/addons/misc/Timer.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/Addons.js';
 import { Piece } from '../piece.js';
 
+const baseRotationSpeed = Math.PI/6;
+const activeRotationSpeed = 4*Math.PI;
+
 export class Minigun extends Piece {
 
     timer = new Timer();
 
-    setActive(active) {}
+    active = false;
+    angle = 0;
+
+    setActive(active) {
+        this.active = active;
+    }
 
     update() {
         this.timer.update();
+
+        const speed = this.active ? activeRotationSpeed : baseRotationSpeed;
+        const delta = this.timer.getDelta();
+
+        this.angle = (this.angle + speed*delta) % (2*Math.PI);
+        this.setBarrelRotation(this.angle);
     }
 
     barrels;
@@ -48,7 +62,6 @@ export class Minigun extends Piece {
         const backGeometry = new THREE.SphereGeometry(radius, 32, 32, Math.PI/2, 2*Math.PI, Math.PI/2, Math.PI/2);
         backGeometry.rotateX(Math.PI/2);
         const { position, uv } = backGeometry.attributes;
-        // Continue the tube's outer UVs (v = 1/4 at the back), including the Z squash.
         for (let i = 0; i < uv.count; i++) {
             uv.setY(i, 1/4 + position.getZ(i)/(8*length));
         }
