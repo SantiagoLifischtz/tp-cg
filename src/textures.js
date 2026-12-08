@@ -139,6 +139,9 @@ class TextureManager {
         this.moon.colorSpace = SRGBColorSpace;
 
         this.moonNormals = loader.load('moon-normal.png');
+
+        this.fabricNormals = loader.load('fabric-normal.png');
+        this.fabricNormals.repeat.set(0.5, 0.5);
     }
 }
 

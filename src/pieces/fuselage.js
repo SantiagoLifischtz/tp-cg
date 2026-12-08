@@ -64,6 +64,16 @@ export class Fuselage extends Piece {
         dashboard.position.set(0, dashboardHeight/2, -0.65*dashboardLength-1e-3);
         dashboardBase.add(dashboard);
 
+        const seat = new THREE.Group();
+        const cushion = new THREE.Mesh(new THREE.BoxGeometry(1, 0.2, 1), materials.seat);
+        const backrest = new THREE.Mesh(new THREE.BoxGeometry(1, 0.2, 1), materials.seat);
+        backrest.position.set(0, 0.5, -0.5);
+        backrest.rotation.set(-Math.PI/2-Math.PI/16, 0, 0);
+        seat.add(cushion).add(backrest);
+        
+        seat.position.set(0, 0, 2.2);
+        this.object.add(seat);
+
         const backLandingGear = new THREE.Group();
         const frontLandingGear = new THREE.Group();
 

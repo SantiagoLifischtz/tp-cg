@@ -16,7 +16,7 @@ export class CameraManager {
     active = 0;
     keys = new Set();
     ship = null;
-    crane = null;
+    claw = null;
     target = new THREE.Vector3();
     offset = new THREE.Vector3();
 
@@ -32,13 +32,13 @@ export class CameraManager {
         this.cameras[0].position.set(0, 16, 28);
         this.cameras[1].position.set(12, 10, 14);
         this.cameras[2].position.set(9, 15, 10);
-        this.cameras[3].position.set(0, 1.2, 1.4);
-        this.cameras[3].lookAt(0, 0.7, 5);
+        this.cameras[3].position.set(0, 1.5, 1.8);
+        this.cameras[3].lookAt(0, 1, 5);
         this.cameras[3].near = 0.05;
         this.cameras[3].updateProjectionMatrix();
         this.cameras[4].position.set(0, 6, -18);
         this.cameras[4].lookAt(0, 1, 2);
-        this.cameras[5].position.set(14, 1.7, 22);
+        this.cameras[5].position.set(14, 1.7, 32);
         this.cameras[5].lookAt(0, 1.7, 0);
 
         this.orbits = this.cameras.slice(0, 3).map(camera => {
@@ -96,13 +96,17 @@ export class CameraManager {
         this.update(0);
     }
 
-    setTargets({ ship = null, crane = null } = {}) {
+    setTargets({ ship = null, claw = null } = {}) {
         if (ship && !this.ship) {
             ship.getWorldPosition(this.orbits[0].target);
             this.orbits[0].update();
         }
         this.ship = ship;
-        this.crane = crane;
+        this.claw = claw;
+        for (const camera of [this.cameras[3], this.cameras[4]]) {
+            camera.removeFromParent();
+            if (ship) ship.add(camera);
+        }
         this.update(0);
     }
 
@@ -121,13 +125,11 @@ export class CameraManager {
             orbit.object.position.add(this.offset);
             orbit.target.copy(this.target);
 
-            this.updateShipCamera(this.cameras[3], new THREE.Vector3(0, 1.2, 1.4), new THREE.Vector3(0, 0.7, 5));
-            this.updateShipCamera(this.cameras[4], new THREE.Vector3(0, 6, -18), new THREE.Vector3(0, 1, 2));
         }
-        if (this.crane) {
+        if (this.claw) {
             const orbit = this.orbits[2];
             this.target.set(0, -3, 0);
-            this.crane.localToWorld(this.target);
+            this.claw.localToWorld(this.target);
             this.offset.subVectors(this.target, orbit.target);
             orbit.object.position.add(this.offset);
             orbit.target.copy(this.target);
@@ -146,12 +148,6 @@ export class CameraManager {
                 this.camera.position.z = THREE.MathUtils.clamp(this.camera.position.z, this.walkingBounds.min.y, this.walkingBounds.max.y);
             }
         }
-    }
-
-    updateShipCamera(camera, position, target) {
-        camera.position.copy(this.ship.localToWorld(position));
-        camera.up.set(0, 1, 0).transformDirection(this.ship.matrixWorld);
-        camera.lookAt(this.ship.localToWorld(target));
     }
 
     dispose() {

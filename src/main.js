@@ -78,7 +78,7 @@ function buildScene() {
 	sceneManager.addFuselage();
 	sceneManager.applyEnvironmentMap();
 	shipController = new ShipController(sceneManager.fuselage);
-	cameraManager.setTargets({ ship: sceneManager.fuselage.object, crane: sceneManager.claw.wrist });
+	cameraManager.setTargets({ ship: sceneManager.fuselage.object, claw: sceneManager.claw.wrist });
 }
 
 function createUI() {

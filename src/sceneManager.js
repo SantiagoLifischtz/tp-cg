@@ -178,9 +178,10 @@ export class SceneManager {
 			normalMap: Textures.scifiMetalNormals
 		});
 
-		const dashboardMaterial = new THREE.MeshStandardMaterial({
+		const dashboardMaterial = new THREE.MeshBasicMaterial({
 			map: Textures.dashboard,
 			color: 0xffffff,
+			toneMapped: false,
 			transparent: true,
 			opacity: 1
 		});
@@ -188,6 +189,11 @@ export class SceneManager {
 		const plainMaterial = new THREE.MeshPhongMaterial({
 			color: 0x4f4f4f,
 			specular: 0xffffff,
+		})
+
+		const seatMaterial = new THREE.MeshStandardMaterial({
+			color: 0x000000,
+			normalMap: Textures.fabricNormals
 		})
 
 		const { width: radius, height: ySize } = fuselageDimensions;
@@ -204,6 +210,7 @@ export class SceneManager {
 			dashboard: dashboardMaterial,
 			stabilizer: plainMaterial,
 			legs: plainMaterial,
+			seat: seatMaterial
 		}
 
 		this.fuselage = createPiece('fuselage', materials);
