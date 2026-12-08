@@ -163,9 +163,8 @@ export class SceneManager {
 	}
 
 	addTubeThrusters() {
-		const material = new THREE.MeshPhongMaterial({
-			color: 0x7f7f7f,
-			specular: 0x4f4f4f
+		const material = new THREE.MeshStandardMaterial({
+			color: 0xefefef
 		})
 
 		const lightMaterial = new THREE.MeshStandardMaterial({
@@ -253,10 +252,15 @@ export class SceneManager {
 	}
 
 	addMinigun() {
-		const material = new THREE.MeshPhongMaterial({
-			color: 0x4f5f4f
+		const baseMaterial = new THREE.MeshStandardMaterial({
+			color: 0x4f5f4f,
+			map: Textures.camo
+		});
+		const barrelMaterial = new THREE.MeshPhongMaterial({
+			color: 0x4f4f4f,
+			specular: 0xffffff,
 		})
-		this.minigun = createPiece('minigun', { base: material, barrel: material });
+		this.minigun = createPiece('minigun', { base: baseMaterial, barrel: barrelMaterial });
 		this.minigun.object.position.set(12, 0.5, -25);
 		this.scene.add(this.minigun.object);
 	}

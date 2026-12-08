@@ -36,7 +36,14 @@ export class Minigun extends Piece {
             barrels.add(barrel);
         }
 
-        const backCover = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 32, Math.PI, Math.PI), material);
+        const backGeometry = new THREE.SphereGeometry(radius, 32, 32, Math.PI/2, 2*Math.PI, Math.PI/2, Math.PI/2);
+        backGeometry.rotateX(Math.PI/2);
+        const { position, uv } = backGeometry.attributes;
+        // Continue the tube's outer UVs (v = 1/4 at the back), including the Z squash.
+        for (let i = 0; i < uv.count; i++) {
+            uv.setY(i, 1/4 + position.getZ(i)/(8*length));
+        }
+        const backCover = new THREE.Mesh(backGeometry, material);
         backCover.position.setZ(1e-3);
         backCover.scale.setZ(0.5);
 

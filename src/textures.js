@@ -109,6 +109,12 @@ class TextureManager {
 
         this.square = loader.load('square.png');
         this.square.colorSpace = SRGBColorSpace;
+
+        this.camo = loader.load('camo.png');
+        this.camo.wrapS = RepeatWrapping;
+        this.camo.wrapT = RepeatWrapping;
+        this.camo.colorSpace = SRGBColorSpace;
+        this.camo.repeat.set(2,2);
     }
 }
 
