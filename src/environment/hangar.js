@@ -61,6 +61,27 @@ export function buildHangar(transparent = true) {
     roof.position.setY(27);
     hangar.add(roof);
 
+    const exteriorMat = new THREE.MeshStandardMaterial({
+        color: 0x000000,
+        transparent: transparent,
+        opacity: 0.2
+    });
+    for (const [size, position] of [
+        [[62.4, 0.2, 62.4], [0, -1.1, 0]],
+        [[62.4, 1, 62.4], [0, 28, 0]],
+        [[0.2, 28.5, 62], [-31.1, 13.25, 0]],
+        [[0.2, 28.5, 62], [31.1, 13.25, 0]],
+        [[62.4, 28.5, 0.2], [0, 13.25, -31.1]],
+        [[11.2, 28.5, 0.2], [-25.6, 13.25, 31.1]],
+        [[11.2, 28.5, 0.2], [25.6, 13.25, 31.1]],
+        [[40, 1, 0.2], [0, 27, 31.1]],
+        [[40, 1, 0.2], [0, -0.5, 31.1]],
+    ]) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(...size), exteriorMat);
+        panel.position.set(...position);
+        hangar.add(panel);
+    }
+
     const lightMat = new THREE.MeshStandardMaterial({
         color: 0x000000,
         emissive: 0xafffff
@@ -166,7 +187,7 @@ export function buildHangar(transparent = true) {
     }
 
     hangar.setTransparent = transparent => {
-        for (const material of [floorMat, ceilingMat, wallMat, frontWallMat, blackMat, platformMat]) {
+        for (const material of [floorMat, ceilingMat, wallMat, frontWallMat, blackMat, platformMat, exteriorMat]) {
             material.transparent = transparent;
             material.needsUpdate = true;
         }
