@@ -84,6 +84,34 @@ export class SceneManager {
 			normalMap: Textures.boltedMetalNormals
 		})
 
+		const uvMat = new THREE.MeshPhongMaterial({
+			color: 0xffffff,
+			map: Textures.uvMap
+		})
+
+		const stripesMaterial = new THREE.MeshPhongMaterial({
+			color: 0xffffff,
+			specular: 0x3f3f3f,
+			map: Textures.blackWhiteStripes
+		})
+
+		const singleStripeMaterial = new THREE.MeshPhongMaterial({
+			color: 0xffffff,
+			specular: 0x3f3f3f,
+			map: Textures.singleStripe
+		})
+
+		const topMaterial = new THREE.MeshPhongMaterial({
+			color: 0xffffff,
+			specular: 0x3f3f3f,
+			map: Textures.fuselageTop
+		})
+
+		const black = new THREE.MeshPhongMaterial({
+			color: 0x000000,
+			specular: 0x3f3f3f,
+		})
+
 		const backMaterial = baseMaterial.clone();
 		backMaterial.map = baseMaterial.map.clone();
 		backMaterial.map.repeat.set(0.25,0.25);
@@ -122,8 +150,10 @@ export class SceneManager {
 		const height = radius+ySize/2+0.65;
 
 		const materials = {
-			base: baseMaterial,
-			back: backMaterial,
+			bottom: stripesMaterial,
+			top: topMaterial,
+			coverBottom: singleStripeMaterial,
+			coverTop: black,
 			windshield: glass,
 			dashboardBase: dashboardBaseMaterial,
 			dashboard: dashboardMaterial,

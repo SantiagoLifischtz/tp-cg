@@ -1,4 +1,4 @@
-import { CubeTexture, ImageLoader, RepeatWrapping, SRGBColorSpace, TextureLoader } from "three";
+import { CubeTexture, ImageLoader, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2 } from "three";
 
 class TextureManager {
 
@@ -6,6 +6,11 @@ class TextureManager {
         
         const loader = new TextureLoader();
         loader.setPath('textures/');
+
+        this.uvMap = loader.load('uv-map.png')
+        this.uvMap.colorSpace = SRGBColorSpace;
+        this.uvMap.wrapS = RepeatWrapping;
+        this.uvMap.wrapT = RepeatWrapping;
 
         this.sky = new CubeTexture();
         this.sky.colorSpace = SRGBColorSpace;
@@ -84,6 +89,20 @@ class TextureManager {
         this.earth.colorSpace = SRGBColorSpace;
 
         this.glow = loader.load('radial-gradient.png');
+        this.glow.colorSpace = SRGBColorSpace;
+
+        this.blackWhiteStripes = loader.load('black-white-stripes.png');
+        this.blackWhiteStripes.colorSpace = SRGBColorSpace;
+
+        this.singleStripe = loader.load('single-stripe.png');
+        this.singleStripe.colorSpace = SRGBColorSpace;
+        this.singleStripe.wrapS = RepeatWrapping;
+        this.singleStripe.wrapT = RepeatWrapping;
+        this.singleStripe.repeat.set(1, 0.5);
+        this.singleStripe.offset.y += 10;
+
+        this.fuselageTop = loader.load('fuselage-top.png');
+        this.fuselageTop.colorSpace = SRGBColorSpace;
     }
 }
 

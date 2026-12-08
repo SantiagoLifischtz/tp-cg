@@ -92,5 +92,9 @@ export function buildHangar(transparent = true) {
         roof.add(roofLight).add(roofLight2);
     })
 
+    const floorLight = new THREE.PointLight(0xffffff, 100, 20); //temp
+    floorLight.position.set(2, 0.51, 6);
+    platform.add(floorLight);
+
     return hangar;
 }
