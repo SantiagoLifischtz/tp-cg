@@ -431,10 +431,15 @@ export class SceneManager {
 					this.raiseClaw(t);
 					if (this.lerpTimer === 1) {
 						const { piece, port } = this.attachmentTarget;
-						this.nextClawTransform = this.assemblingPiece.getAttachedGrab(piece, port);
+						const offsets = [...(piece.attachmentPorts.get(port).waypoints ?? []), new THREE.Vector3()];
+						this.attachmentPath = offsets.map(offset => {
+							const grab = this.assemblingPiece.getAttachedGrab(piece, port, offset);
+							return { ...grab, ...this.claw.getGrabTransform(grab.position, grab.direction) };
+						});
+						this.attachmentStep = 0;
+						this.nextClawTransform = this.attachmentPath[0];
 						this.nextClawTransform.wristRoll = this.getAttachmentRoll();
-						const down = new THREE.Vector3(0, -1, 0);
-						this.movePosition = this.claw.getGrabTransform(this.nextClawTransform.position, down).armLocalPos;
+						this.movePosition = this.nextClawTransform.armLocalPos;
 						this.setClawState(ClawState.MOVE);
 					}
 					break;
@@ -446,14 +451,27 @@ export class SceneManager {
 					break;
 				}
 
-				case ClawState.ATTACH:
-					this.lerpClaw(this.previousClawTransform, this.nextClawTransform, t);
+				case ClawState.ATTACH: {
+					const start = this.previousClawTransform;
+					const end = this.attachmentPath[this.attachmentStep];
+					this.claw.setExtension(THREE.MathUtils.lerp(start.extension, end.extension, t));
+					if (this.attachmentStep === 0) {
+						this.lerpClawRotation(start, end, t);
+					} else {
+						const position = start.armPosition.clone().lerp(end.armLocalPos, t);
+						this.claw.setPosition(position.x, position.z);
+					}
 					if (this.lerpTimer === 1) {
-						const { piece, port } = this.attachmentTarget;
-						this.assemblingPiece.attachTo(piece, port);
-						this.setClawState(ClawState.RETURN);
+						if (++this.attachmentStep < this.attachmentPath.length) {
+							this.setClawState(ClawState.ATTACH);
+						} else {
+							const { piece, port } = this.attachmentTarget;
+							this.assemblingPiece.attachTo(piece, port);
+							this.setClawState(ClawState.RETURN);
+						}
 					}
 					break;
+				}
 
 				case ClawState.RETURN:
 					this.raiseClaw(t);
@@ -510,11 +528,15 @@ export class SceneManager {
 		const pos1 = clawEnd.position.clone();
 
 		const pos = pos0.lerp(pos1, t);
-		const { angles } = this.claw.getGrabTransform(clawEnd.position, clawEnd.direction);
+		this.lerpClawRotation(clawStart, clawEnd, t);
+		this.claw.setGrabPosition(pos);
+	}
+
+	lerpClawRotation(clawStart, clawEnd, t) {
+		const angles = clawEnd.angles ?? this.claw.getGrabTransform(clawEnd.position, clawEnd.direction).angles;
 		const yawDelta = THREE.MathUtils.euclideanModulo(angles.elbowYaw-clawStart.elbow.y+Math.PI, 2*Math.PI)-Math.PI;
 		const rollDelta = THREE.MathUtils.euclideanModulo((clawEnd.wristRoll ?? 0)-clawStart.wrist.y+Math.PI, 2*Math.PI)-Math.PI;
 		this.claw.setElbow(THREE.MathUtils.lerp(clawStart.elbow.x, angles.elbowPitch, t), clawStart.elbow.y + yawDelta*t);
 		this.claw.setWrist(THREE.MathUtils.lerp(clawStart.wrist.x, angles.wristPitch, t), clawStart.wrist.y + rollDelta*t);
-		this.claw.setGrabPosition(pos);
 	}
 }

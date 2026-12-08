@@ -24,7 +24,8 @@ export class VoxelWing extends Piece {
             { point: grabbing, direction: new THREE.Vector3(0, 0, -1), grip: 0.8 },
             new Map([
                 ['thrusterTop', { point: top, direction: new THREE.Vector3(0, -1, 0) }],
-                ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, 1, 0) }],
+                ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, 1, 0),
+                    waypoints: [new THREE.Vector3(0, -3, -3), new THREE.Vector3(0, -3, 0)] }],
                 ['weapon', { point: weapon, direction: new THREE.Vector3(0, -1, 0) }],
             ])
         );

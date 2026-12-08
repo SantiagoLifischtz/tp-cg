@@ -5,7 +5,8 @@ export class Piece {
     /**
      * @param {{point: THREE.Vector3, direction: THREE.Vector3}} attachment
      * @param {{point: THREE.Vector3, direction: THREE.Vector3, grip: number}} grabbing
-     * @param {Map<string, {point: THREE.Vector3, direction: THREE.Vector3}>} attachmentPorts
+     * @param {Map<string, {point: THREE.Vector3, direction: THREE.Vector3, waypoints?: THREE.Vector3[]}>} attachmentPorts
+     * Waypoints are offsets from the port point, in this piece's local coordinates.
      */
     constructor(attachment, grabbing, attachmentPorts = new Map()) {
         this.object = new THREE.Group();
@@ -19,12 +20,12 @@ export class Piece {
      * Direction is the world-space direction the claw's local -Y must face.
      * @returns {{position: THREE.Vector3, direction: THREE.Vector3, grip: number}}
      */
-    getAttachedGrab(piece, port) {
+    getAttachedGrab(piece, port, offset) {
         if (!this.grabbing) {
             throw new Error('This piece has no grabbing point.');
         }
 
-        const { matrix } = this.#getAttachmentTransform(piece, port);
+        const { matrix } = this.#getAttachmentTransform(piece, port, offset);
         const position = this.grabbing.point.clone().applyMatrix4(matrix);
         const direction = this.grabbing.direction.clone().transformDirection(matrix);
 
@@ -48,12 +49,12 @@ export class Piece {
      * align relative to the destination's unscaled orientation.
      * @returns {{position: THREE.Vector3, rotation: THREE.Euler}}
      */
-    getAttachedPosition(piece, port) {
-        const { position, rotation } = this.#getAttachmentTransform(piece, port);
+    getAttachedPosition(piece, port, offset) {
+        const { position, rotation } = this.#getAttachmentTransform(piece, port, offset);
         return { position, rotation };
     }
 
-    /** Attach at the predicted pose, preserving this object's world-space scale. */
+    /** Attach at the desired pose, preserving this object's world-space scale. */
     attachTo(piece, port) {
         for (let parent = piece.object; parent; parent = parent.parent) {
             if (parent === this.object) {
@@ -72,7 +73,7 @@ export class Piece {
         return this;
     }
 
-    #getAttachmentTransform(piece, port) {
+    #getAttachmentTransform(piece, port, portOffset = new THREE.Vector3()) {
         const destination = piece.attachmentPorts.get(port);
         if (!destination) {
             throw new Error(`Unknown attachment port: ${port}`);
@@ -97,7 +98,7 @@ export class Piece {
         rotationMatrix.multiply(parentRotation);
         const rotation = new THREE.Euler().setFromRotationMatrix(rotationMatrix, this.object.rotation.order);
         const offset = this.attachment.point.clone().multiply(scale).applyMatrix4(rotationMatrix);
-        const position = destination.point.clone().applyMatrix4(piece.object.matrixWorld).sub(offset);
+        const position = destination.point.clone().add(portOffset).applyMatrix4(piece.object.matrixWorld).sub(offset);
 
         const matrix = rotationMatrix.scale(scale).setPosition(position);
         return { position, rotation, scale, matrix };
