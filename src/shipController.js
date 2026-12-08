@@ -60,6 +60,9 @@ export class ShipController {
 
             this.fuselage.weapons.forEach(w => w.setActive(inputs.leftClick));
         }
+        else {
+            this.fuselage.weapons.forEach(w => w.setActive(false));
+        }
 
         this.physicsStep(delta, inputting);
     }

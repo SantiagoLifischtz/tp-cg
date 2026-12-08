@@ -5,6 +5,16 @@ import { Piece } from '../piece.js';
 
 const baseRotationSpeed = Math.PI/6;
 const activeRotationSpeed = 4*Math.PI;
+const shotDelay = 1/(activeRotationSpeed/(2*Math.PI) * 6);
+
+const projectileGeometry = new THREE.CylinderGeometry(0.05, 0.05, 1);
+projectileGeometry.rotateX(-Math.PI/2);
+const projectileMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffff00
+});
+
+const projectileSpeed = 100;
+const maxFlightTime = 5;
 
 export class Minigun extends Piece {
 
@@ -12,6 +22,9 @@ export class Minigun extends Piece {
 
     active = false;
     angle = 0;
+    shotTimer = shotDelay;
+
+    projectiles = [];
 
     setActive(active) {
         this.active = active;
@@ -25,6 +38,41 @@ export class Minigun extends Piece {
 
         this.angle = (this.angle + speed*delta) % (2*Math.PI);
         this.setBarrelRotation(this.angle);
+
+        if (this.active) {
+            this.shotTimer -= delta;
+            if (this.shotTimer <= 0) {
+                this.shoot();
+                this.shotTimer = shotDelay;
+            }
+        }
+
+        for (let i = this.projectiles.length-1; i >= 0; i--) {
+            const projectile = this.projectiles[i];
+            projectile.translateZ(projectileSpeed*delta);
+            projectile.flightTime += delta;
+
+            if (projectile.flightTime >= maxFlightTime) {
+                projectile.removeFromParent();
+                this.projectiles.splice(i, 1);
+            }
+        }
+    }
+
+    shoot() {
+
+        const projectile = new THREE.Mesh(projectileGeometry, projectileMaterial);
+        this.barrelTip.add(projectile);
+        this.scene.attach(projectile);
+
+        const randomPitch = (Math.random() - 0.5) * Math.PI/64;
+        const randomYaw = (Math.random() - 0.5) * Math.PI/64;
+
+        projectile.rotateX(randomPitch);
+        projectile.rotateY(randomYaw);
+
+        this.projectiles.push(projectile);
+        projectile.flightTime = 0;
     }
 
     barrels;
@@ -58,6 +106,10 @@ export class Minigun extends Piece {
             barrel.position.set(barrelCenterDistance * Math.cos(angle), barrelCenterDistance * Math.sin(angle), 0);
             barrels.add(barrel);
         }
+
+        this.barrelTip = new THREE.Group();
+        this.barrelTip.position.set(0, barrelCenterDistance, barrelLength+length);
+        this.object.add(this.barrelTip);
 
         const backGeometry = new THREE.SphereGeometry(radius, 32, 32, Math.PI/2, 2*Math.PI, Math.PI/2, Math.PI/2);
         backGeometry.rotateX(Math.PI/2);

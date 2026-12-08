@@ -33,6 +33,12 @@ export class Piece {
         return { position, direction, grip: this.grabbing.grip };
     }
 
+    get scene() {
+        let root = this.object;
+        while (root.parent) root = root.parent;
+        return root.isScene ? root : null;
+    }
+
     getGrab() {
         if (!this.grabbing) {
             throw new Error('This piece has no grabbing point.');
