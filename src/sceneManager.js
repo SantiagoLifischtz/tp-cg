@@ -152,6 +152,7 @@ export class SceneManager {
 		const materials = {
 			bottom: stripesMaterial,
 			top: topMaterial,
+			inside: dashboardBaseMaterial,
 			coverBottom: singleStripeMaterial,
 			coverTop: black,
 			windshield: glass,
@@ -388,7 +389,7 @@ export class SceneManager {
 		this.timer.update();
 		const dt = this.timer.getDelta();
 
-		this.earth.rotateY(dt*0.05);
+		this.earth.rotateY(dt*0.025);
 
 		if (this.animationStarted) {
 			this.lerpTimer = Math.min(1, this.lerpTimer + dt * animationSpeed);

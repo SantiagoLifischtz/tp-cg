@@ -29,9 +29,10 @@ export class Fuselage extends Piece {
                 ['weaponRight', { point: new THREE.Vector3(-sideX, sideY, weaponZ), direction: new THREE.Vector3(sideX, -sideY, 0) }],
             ])
         );
-        const { bottom, top, backCoverBottom, backCoverTop, middleCoverBottom, middleCoverTop } = createGeometry(backLength, middleSize);
+        const { bottom, top, inside, backCoverBottom, backCoverTop, middleCoverBottom, middleCoverTop } = createGeometry(backLength, middleSize);
         this.object.add(new THREE.Mesh(bottom, materials.bottom));
         this.object.add(new THREE.Mesh(top, materials.top));
+        this.object.add(new THREE.Mesh(inside, materials.inside));
         this.object.add(new THREE.Mesh(backCoverBottom, materials.coverBottom));
         this.object.add(new THREE.Mesh(backCoverTop, materials.coverTop));
         this.object.add(new THREE.Mesh(middleCoverBottom, materials.coverBottom));
@@ -93,6 +94,8 @@ export class Fuselage extends Piece {
 
         this.backLandingGear.scale.lerpVectors(new THREE.Vector3(1,1,1), new THREE.Vector3(0.25, 1e-4, 1), t);
         this.frontLandingGear.scale.lerpVectors(new THREE.Vector3(1,1,1), new THREE.Vector3(1, 1e-4, 0.25), t);
+        this.backLandingGear.position.y = -1e-3*t;
+        this.frontLandingGear.position.y = -1e-3*t;
     }
 }
 
@@ -126,20 +129,23 @@ function createGeometry(backLength, middleSize) {
     const top = new THREE.CylinderGeometry(middleSize.x, middleSize.x, backLength, 64, 64, true, Math.PI/2, Math.PI);
     top.rotateX(Math.PI/2);
     top.translate(0, middleSize.y, backLength/2);
-    const middle = BufferGeometryUtils.mergeGeometries([
-        new ParametricGeometry(getMiddleSamplingFunction(middleSize, true), 1, 64),
-        new ParametricGeometry(func2, 64, 64),
-    ]);
+    const middleTop = new ParametricGeometry(getMiddleSamplingFunction(middleSize, true), 1, 64);
+    const middle = new ParametricGeometry(func2, 64, 64);
 
+    middleTop.translate(0, 0, backLength);
     middle.translate(0, 0, backLength);
 
-    const backCoverBottom = new THREE.ShapeGeometry(backShape);
+    const backCoverBottom = new THREE.ShapeGeometry(new THREE.Shape(
+        Array.from({ length: 65 }, (_, i) => backShape.getPointAt(i/64))
+    ));
     backCoverBottom.rotateY(Math.PI);
-    const backCoverTop = new THREE.ShapeGeometry(topShape);
+    const backCoverTop = new THREE.ShapeGeometry(topShape, 32);
     backCoverTop.rotateY(Math.PI);
-    const middleCoverBottom = new THREE.ShapeGeometry(backFinalShape);
+    const middleCoverBottom = new THREE.ShapeGeometry(new THREE.Shape(
+        Array.from({ length: 65 }, (_, i) => backFinalShape.getPointAt(i/64))
+    ));
     middleCoverBottom.translate(0, 0, backLength);
-    const middleCoverTop = new THREE.ShapeGeometry(topShape);
+    const middleCoverTop = new THREE.ShapeGeometry(topShape, 32);
     middleCoverTop.translate(0, 0, backLength);
     const frontCover = new THREE.CircleGeometry(middleSize.x, 32, 0, Math.PI);
     frontCover.rotateY(Math.PI);
@@ -153,14 +159,16 @@ function createGeometry(backLength, middleSize) {
     frontBottom.rotateX(Math.PI/2);
     frontBottom.translate(0, -middleSize.y, backLength + middleSize.z);
 
-    const bottom = BufferGeometryUtils.mergeGeometries([back, middle, frontMiddle, frontBottom, frontCover]);
+    const bottom = BufferGeometryUtils.mergeGeometries([back, middle, frontMiddle, frontBottom]);
+    const inside = BufferGeometryUtils.mergeGeometries([middleTop, frontCover]);
     bottom.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
     top.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
+    inside.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
     backCoverBottom.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
     backCoverTop.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
     middleCoverBottom.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
     middleCoverTop.translate(0, 0, -(backLength+middleSize.z+middleSize.x)/2);
-    return { bottom, top, backCoverBottom, backCoverTop, middleCoverBottom, middleCoverTop };
+    return { bottom, top, inside, backCoverBottom, backCoverTop, middleCoverBottom, middleCoverTop };
 }
 
 function getBackSamplingFunction(backShape, backFinalShape, backLength) {
@@ -200,7 +208,7 @@ function getWindshield(middleSize, material) {
 function winshieldGeometry(middleSize) {
 
     const func = getWindshieldSamplingFunction(middleSize);
-    return new ParametricGeometry(func, 64, 64);
+    return new ParametricGeometry(func, 64, middleSize.y > 0 ? 33 : 32);
 }
 
 function getWindshieldSamplingFunction(middleSize) {
@@ -211,20 +219,19 @@ function getWindshieldSamplingFunction(middleSize) {
         .absarc(0, middleSize.z, middleSize.x, 0, Math.PI, false)
         .lineTo(-middleSize.x, 0);
 
-    const height = middleSize.y+middleSize.x;
-    const straightThreshold = middleSize.y/height;
+    const straightThreshold = middleSize.y > 0 ? 1/33 : 0;
 
     return function(u,v,target) {
 
         v = 1-v;
-        const y = v*height;
         const shapePos = shape.getPointAt(u);
 
-        if (v <= straightThreshold) {
-            target.set(shapePos.x, y, shapePos.y);
+        if (straightThreshold > 0 && v <= straightThreshold) {
+            target.set(shapePos.x, middleSize.y*v/straightThreshold, shapePos.y);
         } else {
-            const factor = (v-straightThreshold)/(1-straightThreshold);
-            shapePos.multiplyScalar(Math.max(Math.sqrt(1-factor**2), 1e-9));
+            const angle = (v-straightThreshold)/(1-straightThreshold)*Math.PI/2;
+            const y = middleSize.y+middleSize.x*Math.sin(angle);
+            shapePos.multiplyScalar(Math.max(Math.cos(angle), 1e-9));
             target.set(shapePos.x, y, shapePos.y);
         }
     }
