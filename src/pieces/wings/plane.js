@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
+import { ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { Piece } from '../piece.js';
 import { clamp } from 'three/src/math/MathUtils.js';
 
 export class PlaneWing extends Piece {
 
-    constructor(length, width, bottom, top, bulgePos, material) {
+    constructor(length, width, bottom, top, bulgePos, material, coverMaterial = material) {
         bulgePos = clamp(bulgePos, 0, 1);
-        const { geometry } = createWing(length, width, bottom, top, bulgePos);
+        const { body, cover } = createWing(length, width, bottom, top, bulgePos);
         const bulgeZ = width*bulgePos/4;
         const topPoint = getSectionPoint(length, 0.25, top, bulgeZ);
         const weapon = getSectionPoint(length, 0.65, top, bulgeZ);
@@ -24,7 +24,8 @@ export class PlaneWing extends Piece {
                 ['weapon', { point: weapon, direction: new THREE.Vector3(0, -1, 0) }],
             ])
         );
-        this.object.add(new THREE.Mesh(geometry, material));
+        this.object.add(new THREE.Mesh(body, material));
+        this.object.add(new THREE.Mesh(cover, coverMaterial));
     }
 }
 
@@ -36,7 +37,7 @@ function createWing(length, width, bottom, top, bulgePos) {
     const func = getSamplingFunction(length, shape);
     const parametric = new ParametricGeometry(func, 100, 100);
     const cover = getCoverGeometry(shape);
-    return { geometry: BufferGeometryUtils.mergeGeometries([parametric, cover]), sample: func };
+    return { body: parametric, cover, sample: func };
 }
 
 function getProfileShape(width, bottom, top, bulgePos) {

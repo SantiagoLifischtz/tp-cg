@@ -33,19 +33,19 @@ export const pieceDefinitions = {
     },
     cutter: {
         name: 'Cutter wing',
-        create: (materials, params) => new CutterWing(6, 3, 0.6, 6*THREE.MathUtils.clamp(params.curvature, 0, 1), materials.base),
+        create: (materials, params) => new CutterWing(6, 3, 0.6, 6*THREE.MathUtils.clamp(params.curvature, 0, 1), materials.base, materials.cover),
     },
     voxel: {
         name: 'Voxel wing',
-        create: (materials, params) => new VoxelWing(new THREE.Vector3(1, 1, 1), params.maxHeightVariation, 0, 0, materials.base),
+        create: (materials, params) => new VoxelWing(new THREE.Vector3(1, 1, 1), params.maxHeightVariation, 0.1, 0.1, materials.base),
     },
     penguin: {
         name: 'Penguin wing',
-        create: (materials, params) => new PenguinWing(6, 3, 1, params.holeFrequency, materials.base),
+        create: (materials, params) => new PenguinWing(6, 3, 1, params.holeFrequency, materials.base, materials.cover),
     },
     plane: {
         name: 'Plane wing',
-        create: (materials, params) => new PlaneWing(8, 3, 0.2, 0.8, params.bulgePos, materials.base),
+        create: (materials, params) => new PlaneWing(8, 3, 0.2, 0.8, params.bulgePos, materials.base, materials.cover),
     },
     triangle: {
         name: 'Triangle thruster',

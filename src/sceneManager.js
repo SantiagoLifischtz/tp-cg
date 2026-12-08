@@ -20,6 +20,11 @@ export const ClawState = Object.freeze({
 
 const animationSpeed = 1;
 
+const uvMat = new THREE.MeshPhongMaterial({
+	color: 0xffffff,
+	map: Textures.uvMap
+})
+
 export class SceneManager {
 
 	timer = new Timer();
@@ -69,11 +74,6 @@ export class SceneManager {
 	}
 
 	addFuselage() {
-
-		const uvMat = new THREE.MeshPhongMaterial({
-			color: 0xffffff,
-			map: Textures.uvMap
-		})
 
 		const stripesMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
@@ -211,12 +211,31 @@ export class SceneManager {
 	}
 
 	addWings(params) {
-		const wingMaterial = new THREE.MeshPhongMaterial({
-			color: 0x4f4f7f,
-			specular: 0x7f7f7f
+
+		const whiteBlackBorders = new THREE.MeshStandardMaterial({
+			color: 0xffffff,
+			map: Textures.whiteBlackBorders
 		});
+
+		const voxelMat = new THREE.MeshStandardMaterial({
+			color: 0xffffff,
+			map: Textures.square,
+			transparent: true,
+			opacity: 0.7
+		});
+
+		const black = new THREE.MeshStandardMaterial({
+			color: 0x000000,
+		});
+
+		const wingMaterials = {
+			cutter: { base: whiteBlackBorders, cover: black },
+			voxel: { base: voxelMat },
+			penguin: { base: whiteBlackBorders, cover: black },
+			plane: { base: whiteBlackBorders, cover: black },
+		};
 		
-		const wingFactories = Object.keys(wingParameters).map(type => () => createPiece(type, { base: wingMaterial }, params));
+		const wingFactories = Object.keys(wingParameters).map(type => () => createPiece(type, wingMaterials[type], params));
 
 		this.wings = wingFactories.flatMap(createWing => [createWing(), createWing()]);
 		const spacing = 30/(this.wings.length-1);

@@ -6,7 +6,7 @@ import { createPiece, defaultPieceParameters, pieceDefinitions, wingParameters }
 const params = { piece: 'fuselage', attachmentPoints: false, grabbingPoints: false, ...defaultPieceParameters };
 const material = new THREE.MeshPhongMaterial({ color: 0xbfbfbf, specular: 0x3f3f3f, side: THREE.DoubleSide });
 const materials = Object.fromEntries([
-    'base', 'light', 'barrel', 'bottom', 'top', 'inside', 'coverBottom', 'coverTop',
+    'base', 'cover', 'light', 'barrel', 'bottom', 'top', 'inside', 'coverBottom', 'coverTop',
     'windshield', 'dashboardBase', 'dashboard', 'stabilizer', 'legs',
 ].map(name => [name, material]));
 

@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
+import { ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { lerp } from 'three/src/math/MathUtils.js';
 import { Piece } from '../piece.js';
 
 export class CutterWing extends Piece {
 
-    constructor(length, width, height, depth, material) {
-        const { geometry, sample } = createWing(length, width, height, depth);
+    constructor(length, width, height, depth, material, coverMaterial = material) {
+        const { body, cover, sample } = createWing(length, width, height, depth);
         const top = new THREE.Vector3();
         const weapon = new THREE.Vector3();
         const grabbing = new THREE.Vector3();
@@ -26,7 +26,8 @@ export class CutterWing extends Piece {
                 ['weapon', { point: weapon, direction: new THREE.Vector3(0, -1, 0) }],
             ])
         );
-        this.object.add(new THREE.Mesh(geometry, material));
+        this.object.add(new THREE.Mesh(body, material));
+        this.object.add(new THREE.Mesh(cover, coverMaterial));
     }
 }
 
@@ -43,7 +44,7 @@ function createWing(length, width, height, depth) {
 
     const parametric = new ParametricGeometry(func, 50, 50);
     const cover = new THREE.ShapeGeometry(profileShape, 50).rotateY(-Math.PI/2);
-    return { geometry: BufferGeometryUtils.mergeGeometries([parametric, cover]), sample: func };
+    return { body: parametric, cover, sample: func };
 }
 
 function getSamplingFunction(length, width, profileShape, depth) {

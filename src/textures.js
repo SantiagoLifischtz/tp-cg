@@ -103,6 +103,12 @@ class TextureManager {
 
         this.fuselageTop = loader.load('fuselage-top.png');
         this.fuselageTop.colorSpace = SRGBColorSpace;
+
+        this.whiteBlackBorders = loader.load('white-black-borders.png');
+        this.whiteBlackBorders.colorSpace = SRGBColorSpace;
+
+        this.square = loader.load('square.png');
+        this.square.colorSpace = SRGBColorSpace;
     }
 }
 
