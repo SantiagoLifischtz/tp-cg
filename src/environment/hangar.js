@@ -27,6 +27,12 @@ export function buildHangar(transparent = true) {
         map: Textures.crossBeams,
     })
 
+    const blackMat = new THREE.MeshPhongMaterial({
+        color: 0x000000,
+        transparent: transparent,
+        opacity: 0.2
+    })
+
     const floor = new THREE.Mesh(new THREE.BoxGeometry(62, 1, 62), floorMat);
     floor.position.setY(-0.5);
     hangar.add(floor);
@@ -65,7 +71,7 @@ export function buildHangar(transparent = true) {
     roof.add(lightBar1);
     lightBar1.position.set(-28.5, -1, 0);
     lightBar1.rotation.set(0, Math.PI/2, 0);
-    const areaLight = new THREE.RectAreaLight(0xafffff, 50, 60, 3);
+    const areaLight = new THREE.RectAreaLight(0xafffff, 30, 60, 3);
     areaLight.rotateX(-Math.PI/2);
     lightBar1.add(areaLight);
 
@@ -92,9 +98,33 @@ export function buildHangar(transparent = true) {
         roof.add(roofLight).add(roofLight2);
     })
 
-    const floorLight = new THREE.PointLight(0xffffff, 100, 20); //temp
-    floorLight.position.set(2, 0.51, 6);
-    platform.add(floorLight);
+    const whiteLightMat = new THREE.MeshStandardMaterial({
+        emissive: 0xffffff
+    })
+
+    const floorLightCube = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), blackMat);
+    const floorLightPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), whiteLightMat);
+    floorLightPlane.rotateX(-Math.PI/2);
+    floorLightPlane.position.setY(1.01);
+    const floorLight = new THREE.RectAreaLight(0xffffff, 30, 1.5, 1.5);
+    floorLight.rotateX(Math.PI/2);
+    floorLight.position.setY(1.01);
+
+    floorLightCube.add(floorLight);
+    floorLightCube.add(floorLightPlane);
+
+    const radius = 8;
+    const tilt = Math.PI/6;
+    for (let i = 0; i < 6; i++) {
+        
+        const angle = Math.PI/2+i*Math.PI/3;
+        const pos = new THREE.Vector2(Math.cos(angle), Math.sin(angle)).multiplyScalar(radius);
+
+        const cube = i == 0 ? floorLightCube : floorLightCube.clone();
+        cube.position.set(pos.y, 0.2, pos.x);
+        cube.rotation.set(-tilt, angle, 0, 'YXZ');
+        platform.add(cube);
+    }
 
     return hangar;
 }

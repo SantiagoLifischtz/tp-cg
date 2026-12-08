@@ -77,47 +77,30 @@ export class SceneManager {
 	}
 
 	addFuselage() {
-		
-		const baseMaterial = new THREE.MeshPhongMaterial({
-			color: 0xffffff,
-			specular: 0x3f3f3f,
-			map: Textures.boltedMetal,
-			normalMap: Textures.boltedMetalNormals
-		})
 
 		const uvMat = new THREE.MeshPhongMaterial({
 			color: 0xffffff,
 			map: Textures.uvMap
 		})
 
-		const stripesMaterial = new THREE.MeshPhongMaterial({
+		const stripesMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
-			specular: 0x3f3f3f,
 			map: Textures.blackWhiteStripes
 		})
 
-		const singleStripeMaterial = new THREE.MeshPhongMaterial({
+		const singleStripeMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
-			specular: 0x3f3f3f,
 			map: Textures.singleStripe
 		})
 
-		const topMaterial = new THREE.MeshPhongMaterial({
+		const topMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
-			specular: 0x3f3f3f,
 			map: Textures.fuselageTop
 		})
 
-		const black = new THREE.MeshPhongMaterial({
+		const black = new THREE.MeshStandardMaterial({
 			color: 0x000000,
-			specular: 0x3f3f3f,
 		})
-
-		const backMaterial = baseMaterial.clone();
-		backMaterial.map = baseMaterial.map.clone();
-		backMaterial.map.repeat.set(0.25,0.25);
-		backMaterial.normalMap = baseMaterial.normalMap.clone();
-		backMaterial.normalMap.repeat.set(0.25,0.25);
 
 		const glass = new THREE.MeshPhongMaterial({
 			color: 0x000000,
@@ -127,14 +110,14 @@ export class SceneManager {
 			side: THREE.DoubleSide,
 		});
 
-		const dashboardBaseMaterial = new THREE.MeshPhongMaterial({
+		const dashboardBaseMaterial = new THREE.MeshStandardMaterial({
 			color: 0x767b8e,
 			map: Textures.scifiMetal,
 			normalMap: Textures.scifiMetalNormals
 		});
 		dashboardBaseMaterial.color.multiplyScalar(3);
 
-		const dashboardMaterial = new THREE.MeshPhongMaterial({
+		const dashboardMaterial = new THREE.MeshStandardMaterial({
 			map: Textures.dashboard,
 			color: 0xffffff,
 			transparent: true,
