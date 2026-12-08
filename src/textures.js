@@ -41,7 +41,6 @@ class TextureManager {
         this.scifiMetal.repeat.set(2,2);
 
         this.scifiMetalNormals = loader.load('dashboard-base-normal.png');
-        this.scifiMetalNormals.colorSpace = SRGBColorSpace;
         this.scifiMetalNormals.wrapS = RepeatWrapping;
         this.scifiMetalNormals.wrapT = RepeatWrapping;
         this.scifiMetalNormals.repeat.set(2,2);
@@ -52,7 +51,6 @@ class TextureManager {
         this.floor.rotation = -Math.PI/2
 
         this.floorNormals = loader.load('floor-normal.png');
-        this.floorNormals.colorSpace = SRGBColorSpace;
         this.floorNormals.center.set(0.5, 0.5);
         this.floorNormals.rotation = -Math.PI/2
 
@@ -63,7 +61,6 @@ class TextureManager {
         this.boltedMetal.repeat.set(2,2);
 
         this.boltedMetalNormals = loader.load('bolted-metal-normal.png');
-        this.boltedMetalNormals.colorSpace = SRGBColorSpace;
         this.boltedMetalNormals.wrapS = RepeatWrapping;
         this.boltedMetalNormals.wrapT = RepeatWrapping;
         this.boltedMetalNormals.repeat.set(2,2);
@@ -80,13 +77,14 @@ class TextureManager {
         this.crossBeams.repeat.set(5/3,1);
 
         this.crossBeamsNormals = loader.load('metal-cross-beams-normal.png');
-        this.crossBeamsNormals.colorSpace = SRGBColorSpace;
         this.crossBeamsNormals.wrapS = RepeatWrapping;
         this.crossBeamsNormals.wrapT = RepeatWrapping;
         this.crossBeamsNormals.repeat.set(5/3,1);
 
         this.earth = loader.load('earth.png');
         this.earth.colorSpace = SRGBColorSpace;
+
+        this.earthNormals = loader.load('earth-normal.png');
 
         this.glow = loader.load('radial-gradient.png');
         this.glow.colorSpace = SRGBColorSpace;
@@ -115,6 +113,14 @@ class TextureManager {
         this.camo.wrapT = RepeatWrapping;
         this.camo.colorSpace = SRGBColorSpace;
         this.camo.repeat.set(2,2);
+
+        this.roughNormals = loader.load('generic-rough-normal.png');
+        this.roughNormals.wrapS = RepeatWrapping;
+        this.roughNormals.wrapT = RepeatWrapping;
+        this.roughNormals.repeat.set(4,4);
+
+        this.zoomedInRough = this.roughNormals.clone();
+        this.zoomedInRough.repeat.set(0.5,0.5);
     }
 }
 

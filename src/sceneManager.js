@@ -78,21 +78,25 @@ export class SceneManager {
 
 		const stripesMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
-			map: Textures.blackWhiteStripes
+			map: Textures.blackWhiteStripes,
+			normalMap: Textures.roughNormals
 		})
 
 		const singleStripeMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
-			map: Textures.singleStripe
+			map: Textures.singleStripe,
+			normalMap: Textures.zoomedInRough
 		})
 
 		const topMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
-			map: Textures.fuselageTop
+			map: Textures.fuselageTop,
+			normalMap: Textures.roughNormals
 		})
 
 		const black = new THREE.MeshStandardMaterial({
 			color: 0x000000,
+			normalMap: Textures.zoomedInRough
 		})
 
 		const glass = new THREE.MeshPhongMaterial({
@@ -213,7 +217,8 @@ export class SceneManager {
 
 		const whiteBlackBorders = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
-			map: Textures.whiteBlackBorders
+			map: Textures.whiteBlackBorders,
+			normalMap: Textures.roughNormals
 		});
 
 		const voxelMat = new THREE.MeshStandardMaterial({

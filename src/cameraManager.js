@@ -47,7 +47,7 @@ export class CameraManager {
             controls.maxDistance = 90;
             return controls;
         });
-        this.orbits[0].target.set(0, 8, -5);
+        this.orbits[0].maxDistance = Infinity;
         this.orbits[1].enablePan = false;
         this.orbits[2].target.set(0, 7, 0);
         this.orbits[2].enablePan = false;
@@ -97,6 +97,10 @@ export class CameraManager {
     }
 
     setTargets({ ship = null, crane = null } = {}) {
+        if (ship && !this.ship) {
+            ship.getWorldPosition(this.orbits[0].target);
+            this.orbits[0].update();
+        }
         this.ship = ship;
         this.crane = crane;
         this.update(0);
