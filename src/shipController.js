@@ -58,10 +58,6 @@ export class ShipController {
                 this.rollSpeed -= angularAccel * delta;
             }
 
-            if (inputs.leftClick) {
-                console.log("click");
-            }
-
             this.fuselage.weapons.forEach(w => w.setActive(inputs.leftClick));
         }
 
