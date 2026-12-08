@@ -1,18 +1,10 @@
 import * as THREE from 'three';
 import { Timer } from 'three/addons/misc/Timer.js';
-import { CutterWing } from './pieces/wings/cutter.js';
 import { clamp } from 'three/src/math/MathUtils.js';
-import { VoxelWing } from './pieces/wings/voxel.js';
-import { PenguinWing } from './pieces/wings/penguin.js';
 import { PlaneWing } from './pieces/wings/plane.js';
-import { TriangleThruster } from './pieces/thrusters/triangle.js';
-import { TubeThruster } from './pieces/thrusters/tube.js';
-import { GravitationalThruster } from './pieces/thrusters/gravitational.js'
-import { Laser } from './pieces/weapons/laser.js'
+import { createPiece, fuselageDimensions, wingParameters } from './pieces/catalog.js';
 import { buildHangar } from './environment/hangar';
-import { Fuselage } from './pieces/fuselage.js';
 import { Claw } from './environment/claw';
-import { Minigun } from './pieces/weapons/minigun.js'
 import { Textures } from './textures.js'
 import { getEarth, getSun } from './environment/space.js';
 
@@ -129,8 +121,7 @@ export class SceneManager {
 			specular: 0xffffff,
 		})
 
-		const radius = 4;
-		const ySize = 0;
+		const { width: radius, height: ySize } = fuselageDimensions;
 		const height = radius+ySize/2+0.65;
 
 		const materials = {
@@ -146,7 +137,7 @@ export class SceneManager {
 			legs: plainMaterial,
 		}
 
-		this.fuselage = new Fuselage(6, new THREE.Vector3(radius, ySize, radius), materials);
+		this.fuselage = createPiece('fuselage', materials);
 		this.fuselage.object.position.setY(height);
 		this.scene.add(this.fuselage.object);
 	}
@@ -160,8 +151,9 @@ export class SceneManager {
 		})
 
 		this.triangleThrusters = [-2, 0, 2].map((x, index) => {
-			const scale = 2*0.8**index;
-			const thruster = new TriangleThruster(scale, 0.8*scale, 0.8*scale, 0.3, material, [0.75, 0.85, 0.9].at(index));
+			const thruster = createPiece('triangle', { base: material });
+			thruster.object.scale.setScalar(0.8**index);
+			thruster.grabbing.grip = [0.75, 0.85, 0.9][index];
 			thruster.object.rotation.set(Math.PI/2, 0, 0);
 			thruster.object.position.set(x, 1e-3, -20);
 
@@ -184,7 +176,7 @@ export class SceneManager {
 		});
 
 		this.tubeThrusters = [-4, -1, 2, 5].map((xOffset, index) => {
-			const thruster = new TubeThruster(1.5, 0.65, 0.5, 0.35, 0.25, material, lightMaterial);
+			const thruster = createPiece('tube', { base: material, light: lightMaterial });
 			thruster.object.position.set(-15+xOffset, 0, -20);
 			this.scene.add(thruster.object);
 
@@ -206,7 +198,7 @@ export class SceneManager {
 		})
 
 		this.gravitationalThrusters = [3, -3].map((zOffset, index) => {
-			const thruster = new GravitationalThruster(1, 0.5, 2, 0.5, 0.1, material);
+			const thruster = createPiece('gravitational', { base: material });
 			thruster.object.position.set(-18, 2, -3-zOffset);
 			this.scene.add(thruster.object);
 
@@ -224,12 +216,7 @@ export class SceneManager {
 			specular: 0x7f7f7f
 		});
 		
-		const wingFactories = [
-			() => new CutterWing(6, 3, 0.6, 6*clamp(params.curvature, 0, 1), wingMaterial),
-			() => new VoxelWing(new THREE.Vector3(1, 1, 1), params.maxHeightVariation, 0, 0, wingMaterial),
-			() => new PenguinWing(6, 3, 1, params.holeFrequency, wingMaterial),
-			() => new PlaneWing(8, 3, 0.2, 0.8, params.bulgePos, wingMaterial),
-		];
+		const wingFactories = Object.keys(wingParameters).map(type => () => createPiece(type, { base: wingMaterial }, params));
 
 		this.wings = wingFactories.flatMap(createWing => [createWing(), createWing()]);
 		const spacing = 30/(this.wings.length-1);
@@ -250,7 +237,7 @@ export class SceneManager {
 		const material = new THREE.MeshPhongMaterial({
 			color: 0x4f5f4f
 		})
-		this.minigun = new Minigun(2, 0.5, 2, material, material);
+		this.minigun = createPiece('minigun', { base: material, barrel: material });
 		this.minigun.object.position.set(12, 0.5, -25);
 		this.scene.add(this.minigun.object);
 	}
@@ -268,7 +255,7 @@ export class SceneManager {
 		});
 
 		this.lasers = [-2, 2].map((xOffset, index) => {
-			const laser = new Laser(0.75, 5, 0.3, material, lightMaterial);
+			const laser = createPiece('lasers', { base: material, light: lightMaterial });
 			laser.object.position.set(-18+xOffset, 0.75, 8);
 			this.scene.add(laser.object);
 

@@ -3,15 +3,13 @@ import * as dat from 'dat.gui';
 import { CameraManager, cameraViews } from './cameraManager.js';
 
 import { SceneManager } from './sceneManager.js';
+import { defaultPieceParameters, wingParameters } from './pieces/catalog.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/Addons.js';
 let scene, renderer, container, sceneManager, cameraManager;
 const cameraClock = new THREE.Clock();
 
 const params = {
-	curvature: 0,
-	maxHeightVariation: 0,
-	holeFrequency: 0,
-	bulgePos: 0,
+	...defaultPieceParameters,
 
 	wingType: "cutter",
 	thrusterType: "tube",
@@ -54,10 +52,9 @@ function createUI() {
 
 	const rebuild = (value) => buildScene();
 
-	gui.add(params, "curvature", 0, 1, 0.01).onFinishChange(rebuild);
-	gui.add(params, "maxHeightVariation", 0, 1, 0.01).onFinishChange(rebuild);
-	gui.add(params, "holeFrequency", 0, 10, 0.1).onFinishChange(rebuild);
-	gui.add(params, "bulgePos", 0, 1, 0.01).onFinishChange(rebuild);
+	for (const { name, min, max, step } of Object.values(wingParameters)) {
+		gui.add(params, name, min, max, step).onFinishChange(rebuild);
+	}
 
 	gui.add(params, "wingType", ["cutter", "voxel", "penguin", "plane"]);
 	gui.add(params, "thrusterType", ["tube", "triangle", "gravitational"]);
@@ -69,6 +66,7 @@ function createUI() {
 	gui.add({ rebuild }, "rebuild").name("Reset");
 
 	gui.add(params, "transparentHangar", false).onChange(rebuild);
+	gui.add({ pieces: () => window.location.href = 'piezas.html' }, 'pieces').name('Piece viewer');
 }
 
 function startAnimation() {
