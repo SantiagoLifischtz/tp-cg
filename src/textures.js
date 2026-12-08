@@ -60,17 +60,6 @@ class TextureManager {
         this.tilesNormals.wrapT = RepeatWrapping;
         this.tilesNormals.repeat.set(2,2);
 
-        this.boltedMetal = loader.load('bolted-metal.png');
-        this.boltedMetal.colorSpace = SRGBColorSpace;
-        this.boltedMetal.wrapS = RepeatWrapping;
-        this.boltedMetal.wrapT = RepeatWrapping;
-        this.boltedMetal.repeat.set(2,2);
-
-        this.boltedMetalNormals = loader.load('bolted-metal-normal.png');
-        this.boltedMetalNormals.wrapS = RepeatWrapping;
-        this.boltedMetalNormals.wrapT = RepeatWrapping;
-        this.boltedMetalNormals.repeat.set(2,2);
-
         this.scifiMetalComplex = loader.load('sci-fi-complex.png');
         this.scifiMetalComplex.colorSpace = SRGBColorSpace;
         this.scifiMetalComplex.wrapS = RepeatWrapping;
@@ -85,11 +74,6 @@ class TextureManager {
         this.crossBeams.wrapS = RepeatWrapping;
         this.crossBeams.wrapT = RepeatWrapping;
         this.crossBeams.repeat.set(5/3,1);
-
-        this.crossBeamsNormals = loader.load('metal-cross-beams-normal.png');
-        this.crossBeamsNormals.wrapS = RepeatWrapping;
-        this.crossBeamsNormals.wrapT = RepeatWrapping;
-        this.crossBeamsNormals.repeat.set(5/3,1);
 
         this.earth = loader.load('earth.png');
         this.earth.colorSpace = SRGBColorSpace;
@@ -131,9 +115,6 @@ class TextureManager {
 
         this.zoomedInRough = this.roughNormals.clone();
         this.zoomedInRough.repeat.set(0.5,0.5);
-
-        this.metalBox = loader.load('metal-box.png');
-        this.metalBox.colorSpace = SRGBColorSpace;
 
         this.moon = loader.load('moon.png');
         this.moon.colorSpace = SRGBColorSpace;
