@@ -349,6 +349,8 @@ export class SceneManager {
 			laser.object.position.set(-18+xOffset, 0.75, 8);
 			this.scene.add(laser.object);
 
+			if (index === 1) laser.forceLagBehind();
+
 			return laser;
 		});
 	}
