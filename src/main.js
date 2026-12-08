@@ -7,6 +7,7 @@ import { defaultPieceParameters, wingParameters } from './pieces/catalog.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/Addons.js';
 let scene, renderer, container, sceneManager, cameraManager;
 const cameraClock = new THREE.Clock();
+const hangarLights = { sideLights: true, roofLights: true, ceilingLights: true, floorLights: true };
 
 const params = {
 	...defaultPieceParameters,
@@ -43,6 +44,9 @@ function setupThreeJs() {
 function buildScene() {
 	scene = new THREE.Scene();
 	sceneManager = new SceneManager(scene, params);
+	for (const [name, visible] of Object.entries(hangarLights)) {
+		sceneManager.hangar.lightGroups[name].visible = visible;
+	}
 	cameraManager.setTargets({ ship: sceneManager.fuselage.object, crane: sceneManager.claw.wrist });
 }
 
@@ -65,7 +69,17 @@ function createUI() {
 	gui.add({ skipAnimation }, "skipAnimation").name("Skip Animation");
 	gui.add({ rebuild }, "rebuild").name("Reset");
 
-	gui.add(params, "transparentHangar", false).onChange(rebuild);
+	gui.add(params, "transparentHangar", false).onChange(value => sceneManager.hangar.setTransparent(value));
+	for (const [name, label] of Object.entries({
+		sideLights: 'Blue side lights',
+		roofLights: 'Roof point lights',
+		ceilingLights: 'Ceiling spotlights',
+		floorLights: 'Floor lights',
+	})) {
+		gui.add(hangarLights, name).name(label).onChange(visible => {
+			sceneManager.hangar.lightGroups[name].visible = visible;
+		});
+	}
 	gui.add({ pieces: () => window.location.href = 'piezas.html' }, 'pieces').name('Piece viewer');
 }
 

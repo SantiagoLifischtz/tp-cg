@@ -5,6 +5,7 @@ import { Textures } from '../textures';
 export function buildHangar(transparent = true) {
 
     const hangar = new THREE.Group();
+    const lightObjects = { sideLights: [], roofLights: [], ceilingLights: [], floorLights: [] };
 
     const floorMat = new THREE.MeshStandardMaterial({
         color: 0x7f7f7f,
@@ -78,6 +79,7 @@ export function buildHangar(transparent = true) {
     const lightBar2 = lightBar1.clone()
     lightBar2.position.setX(28.5);
     roof.add(lightBar2);
+    lightObjects.sideLights.push(areaLight, ...lightBar2.children);
 
     const platformMat = new THREE.MeshStandardMaterial({
         color: 0x7f7f7f,
@@ -96,6 +98,7 @@ export function buildHangar(transparent = true) {
         const roofLight2 = roofLight.clone();
         roofLight2.position.setX(12);
         roof.add(roofLight).add(roofLight2);
+        lightObjects.roofLights.push(roofLight, roofLight2);
     })
 
     const whiteLightMat = new THREE.MeshStandardMaterial({
@@ -124,6 +127,7 @@ export function buildHangar(transparent = true) {
         cube.position.set(pos.y, 0.2, pos.x);
         cube.rotation.set(-tilt, angle, 0, 'YXZ');
         platform.add(cube);
+        lightObjects.floorLights.push(...cube.children);
     }
 
     const ceilingLightBox = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 3), blackMat);
@@ -136,7 +140,7 @@ export function buildHangar(transparent = true) {
     ceilingLightCircle.position.setY(-1.01);
     ceilingLightBox.add(ceilingLightCircle);
 
-    const spotLight = new THREE.SpotLight(0xffffff, 3000, 50, Math.PI/6, 0.1);
+    const spotLight = new THREE.SpotLight(0xffffff, 2000, 50, Math.PI/6, 0.1);
     spotLight.position.setY(-1.01);
     spotLight.target.position.set(0,2,0);
 
@@ -151,6 +155,23 @@ export function buildHangar(transparent = true) {
     ceilingLightBox2.add(spotLight2);
 
     roof.add(ceilingLightBox).add(ceilingLightBox2);
+    lightObjects.ceilingLights.push(...ceilingLightBox.children, ...ceilingLightBox2.children);
+
+    hangar.lightGroups = {};
+    for (const [name, objects] of Object.entries(lightObjects)) {
+        const group = new THREE.Group();
+        group.name = name;
+        hangar.add(group);
+        objects.forEach(object => group.attach(object));
+        hangar.lightGroups[name] = group;
+    }
+
+    hangar.setTransparent = transparent => {
+        for (const material of [floorMat, ceilingMat, wallMat, frontWallMat, blackMat, platformMat]) {
+            material.transparent = transparent;
+            material.needsUpdate = true;
+        }
+    };
 
     return hangar;
 }

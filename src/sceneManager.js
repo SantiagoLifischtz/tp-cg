@@ -49,7 +49,8 @@ export class SceneManager {
 		this.addTriangleThrusters();
 		this.addTubeThrusters();
 		this.addGravitationalThrusters();
-		scene.add(buildHangar(params.transparentHangar));
+		this.hangar = buildHangar(params.transparentHangar);
+		scene.add(this.hangar);
 
 		this.claw = new Claw();
 		this.claw.setGrip(2/3);
@@ -103,11 +104,10 @@ export class SceneManager {
 		});
 
 		const dashboardBaseMaterial = new THREE.MeshStandardMaterial({
-			color: 0x767b8e,
+			color: 0xa5a8b0,
 			map: Textures.scifiMetal,
 			normalMap: Textures.scifiMetalNormals
 		});
-		dashboardBaseMaterial.color.multiplyScalar(3);
 
 		const dashboardMaterial = new THREE.MeshStandardMaterial({
 			map: Textures.dashboard,
