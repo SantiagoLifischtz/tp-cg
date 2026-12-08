@@ -21,9 +21,9 @@ export class PlaneWing extends Piece {
                 retreatMotion: new THREE.Vector3(0, 0, -2) },
             new Map([
                 ['thrusterTop', { point: topPoint, direction: new THREE.Vector3(0, 1, 0),
-                    waypoints: [new THREE.Vector3(0, -3, -3), new THREE.Vector3(0, -3, 0)] }],
+                    waypoints: [new THREE.Vector3(0, -0.6, -3), new THREE.Vector3(0, -0.6, 0)] }],
                 ['thrusterBottom', { point: bottomPoint, direction: new THREE.Vector3(0, 1, 0),
-                    waypoints: [new THREE.Vector3(0, -3, -3), new THREE.Vector3(0, -3, 0)] }],
+                    waypoints: [new THREE.Vector3(0, -0.6, -3), new THREE.Vector3(0, -0.6, 0)] }],
                 ['weapon', { point: weapon, direction: new THREE.Vector3(0, -1, 0) }],
             ])
         );
