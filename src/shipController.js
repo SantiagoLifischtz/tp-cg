@@ -69,9 +69,9 @@ export class ShipController {
 
     physicsStep(delta, inputting) {
 
-        this.speed = Math.min(this.speed, topSpeed);
-        this.pitchSpeed = Math.min(this.pitchSpeed, angularTopSpeed);
-        this.rollSpeed = Math.min(this.rollSpeed, angularTopSpeed);
+        if (Math.abs(this.speed) >= topSpeed) this.speed = topSpeed * Math.sign(this.speed);
+        if (Math.abs(this.pitchSpeed) >= angularTopSpeed) this.pitchSpeed = angularTopSpeed * Math.sign(this.pitchSpeed);
+        if (Math.abs(this.rollSpeed) >= angularTopSpeed) this.rollSpeed = angularTopSpeed * Math.sign(this.rollSpeed);
 
         this.fuselage.object.rotateX(this.pitchSpeed * delta);
         this.fuselage.object.rotateZ(this.rollSpeed * delta);

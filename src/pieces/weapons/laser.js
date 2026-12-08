@@ -5,7 +5,7 @@ import { Piece } from '../piece.js';
 
 const shrinkFactor = 0.75;
 
-const shotDelay = 1/4;
+const shotDelay = 1/6;
 
 const projectileGeometry = new THREE.CylinderGeometry(0.15, 0.15, 1);
 projectileGeometry.rotateX(-Math.PI/2);
@@ -13,7 +13,7 @@ const projectileMaterial = new THREE.MeshBasicMaterial({
     color: 0xff0000
 });
 
-const projectileSpeed = 90;
+const projectileSpeed = 200;
 const maxFlightTime = 5;
 
 export class Laser extends Piece {
