@@ -1,7 +1,16 @@
 import * as THREE from 'three';
+import { Timer } from 'three/addons/misc/Timer.js';
 import { Piece } from '../piece.js';
 
 export class GravitationalThruster extends Piece {
+
+    timer = new Timer();
+
+    setActive(active) {}
+
+    update() {
+        this.timer.update();
+    }
 
     constructor(smallRadius, smallHeight, bigRadius, bigHeight, width, material) {
         super(

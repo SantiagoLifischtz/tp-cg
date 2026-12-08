@@ -5,6 +5,9 @@ import { clamp } from 'three/src/math/MathUtils.js';
 
 export class Fuselage extends Piece {
 
+    weapons = [];
+    thrusters = [];
+
     constructor(backLength, middleSize, materials) {
         const radius = middleSize.x/2;
         const totalLength = backLength+middleSize.z+radius;

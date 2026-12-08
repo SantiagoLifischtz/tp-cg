@@ -376,6 +376,8 @@ export class SceneManager {
 		const wings = pieces.get(params.wingType);
 		const thrusters = pieces.get(params.thrusterType);
 		const weapons = pieces.get(params.weaponType);
+		this.fuselage.weapons = weapons;
+		this.fuselage.thrusters = thrusters;
 
 		this.pieceQueue = [...wings, ...thrusters, ...weapons];
 		this.attachmentTargets = new Map([
@@ -455,6 +457,9 @@ export class SceneManager {
 	animate() {
 		this.timer.update();
 		const dt = this.timer.getDelta();
+		for (const piece of [this.minigun, ...this.lasers, ...this.triangleThrusters, ...this.tubeThrusters, ...this.gravitationalThrusters]) {
+			piece.update();
+		}
 
 		this.earth.rotateY(dt*0.025);
 

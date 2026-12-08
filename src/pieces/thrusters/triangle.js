@@ -1,8 +1,17 @@
 import * as THREE from 'three';
+import { Timer } from 'three/addons/misc/Timer.js';
 import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { Piece } from '../piece.js';
 
 export class TriangleThruster extends Piece {
+
+    timer = new Timer();
+
+    setActive(active) {}
+
+    update() {
+        this.timer.update();
+    }
 
     constructor(length, width, height, startScale, material, clawGrip = 0.8) {
         super(

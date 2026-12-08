@@ -1,7 +1,16 @@
 import * as THREE from 'three';
+import { Timer } from 'three/addons/misc/Timer.js';
 import { Piece } from '../piece.js';
 
 export class TubeThruster extends Piece {
+
+    timer = new Timer();
+
+    setActive(active) {}
+
+    update() {
+        this.timer.update();
+    }
 
     constructor(length, backRadius, middleRadius, frontRadius, width, material, lightMaterial) {
         const tubeHeight = length/4 + middleRadius + width/2;

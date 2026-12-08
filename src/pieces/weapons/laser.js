@@ -1,10 +1,19 @@
 import * as THREE from 'three';
+import { Timer } from 'three/addons/misc/Timer.js';
 import { BufferGeometryUtils, ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import { Piece } from '../piece.js';
 
 const shrinkFactor = 0.75;
 
 export class Laser extends Piece {
+
+    timer = new Timer();
+
+    setActive(active) {}
+
+    update() {
+        this.timer.update();
+    }
 
     constructor(radius, length, borderWidth, material, lightMaterial) {
         const barrelLength = length-2*radius;

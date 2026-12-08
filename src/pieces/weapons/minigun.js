@@ -1,8 +1,17 @@
 import * as THREE from 'three';
+import { Timer } from 'three/addons/misc/Timer.js';
 import { BufferGeometryUtils } from 'three/examples/jsm/Addons.js';
 import { Piece } from '../piece.js';
 
 export class Minigun extends Piece {
+
+    timer = new Timer();
+
+    setActive(active) {}
+
+    update() {
+        this.timer.update();
+    }
 
     barrels;
 
