@@ -3,7 +3,7 @@ import { Textures } from '../textures';
 
 export function getEarth(radius) {
 
-    const geometry = new THREE.SphereGeometry(radius);
+    const geometry = new THREE.SphereGeometry(radius, 128, 64);
     const material = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         map: Textures.earth,
@@ -15,7 +15,7 @@ export function getEarth(radius) {
 
 export function getMoon(radius) {
 
-    const geometry = new THREE.SphereGeometry(radius);
+    const geometry = new THREE.SphereGeometry(radius, 64, 32);
     const material = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         map: Textures.moon,
