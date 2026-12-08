@@ -108,7 +108,7 @@ export class SceneManager {
 		});
 
 		const dashboardBaseMaterial = new THREE.MeshStandardMaterial({
-			color: 0xa5a8b0,
+			color: 0xe5e8f0,
 			map: Textures.scifiMetal,
 			normalMap: Textures.scifiMetalNormals
 		});
@@ -225,7 +225,8 @@ export class SceneManager {
 			color: 0xffffff,
 			map: Textures.square,
 			transparent: true,
-			opacity: 0.7
+			opacity: 0.7,
+			side: THREE.DoubleSide
 		});
 
 		const black = new THREE.MeshStandardMaterial({

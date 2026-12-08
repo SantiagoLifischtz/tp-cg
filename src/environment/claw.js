@@ -28,12 +28,15 @@ export class Claw {
             metalness: 1,
         });
 
-        const metalMat = new THREE.MeshPhongMaterial({
+        const metalMat = new THREE.MeshStandardMaterial({
             color: 0x7f7f7f,
-            map: Textures.scifiMetalComplex
+            map: Textures.scifiMetalComplex,
+            normalMap: Textures.scifiMetalComplexNormals
         });
         metalMat.map = metalMat.map.clone();
         metalMat.map.repeat.set(10,0.1);
+        metalMat.normalMap = metalMat.normalMap.clone();
+        metalMat.normalMap.repeat.set(10,0.1);
 
         const rails = this.buildRails(metalMat);
         this.object.add(rails.group);

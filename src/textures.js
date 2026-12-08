@@ -34,25 +34,27 @@ class TextureManager {
         this.dashboard = loader.load('dashboard.png');
         this.dashboard.colorSpace = SRGBColorSpace;
 
-        this.scifiMetal = loader.load('dashboard-base.png');
+        this.scifiMetal = loader.load('sci-fi-metal.png');
         this.scifiMetal.colorSpace = SRGBColorSpace;
         this.scifiMetal.wrapS = RepeatWrapping;
         this.scifiMetal.wrapT = RepeatWrapping;
         this.scifiMetal.repeat.set(2,2);
 
-        this.scifiMetalNormals = loader.load('dashboard-base-normal.png');
+        this.scifiMetalNormals = loader.load('sci-fi-metal-normal.png');
         this.scifiMetalNormals.wrapS = RepeatWrapping;
         this.scifiMetalNormals.wrapT = RepeatWrapping;
         this.scifiMetalNormals.repeat.set(2,2);
 
-        this.floor = loader.load('floor.png');
-        this.floor.colorSpace = SRGBColorSpace;
-        this.floor.center.set(0.5, 0.5);
-        this.floor.rotation = -Math.PI/2
+        this.tiles = loader.load('tiles.png');
+        this.tiles.colorSpace = SRGBColorSpace;
+        this.tiles.wrapS = RepeatWrapping;
+        this.tiles.wrapT = RepeatWrapping;
+        this.tiles.repeat.set(2,2);
 
-        this.floorNormals = loader.load('floor-normal.png');
-        this.floorNormals.center.set(0.5, 0.5);
-        this.floorNormals.rotation = -Math.PI/2
+        this.tilesNormals = loader.load('tiles-normal.png');
+        this.tilesNormals.wrapS = RepeatWrapping;
+        this.tilesNormals.wrapT = RepeatWrapping;
+        this.tilesNormals.repeat.set(2,2);
 
         this.boltedMetal = loader.load('bolted-metal.png');
         this.boltedMetal.colorSpace = SRGBColorSpace;
@@ -65,10 +67,14 @@ class TextureManager {
         this.boltedMetalNormals.wrapT = RepeatWrapping;
         this.boltedMetalNormals.repeat.set(2,2);
 
-        this.scifiMetalComplex = loader.load('sci-fi-metal.png');
+        this.scifiMetalComplex = loader.load('sci-fi-complex.png');
         this.scifiMetalComplex.colorSpace = SRGBColorSpace;
         this.scifiMetalComplex.wrapS = RepeatWrapping;
         this.scifiMetalComplex.wrapT = RepeatWrapping;
+
+        this.scifiMetalComplexNormals = loader.load('sci-fi-complex-normal.png');
+        this.scifiMetalComplexNormals.wrapS = RepeatWrapping;
+        this.scifiMetalComplexNormals.wrapT = RepeatWrapping;
 
         this.crossBeams = loader.load('metal-cross-beams.png');
         this.crossBeams.colorSpace = SRGBColorSpace;

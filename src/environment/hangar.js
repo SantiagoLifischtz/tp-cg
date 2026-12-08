@@ -8,16 +8,14 @@ export function buildHangar(transparent = true) {
     const lightObjects = { sideLights: [], roofLights: [], ceilingLights: [], floorLights: [] };
 
     const floorMat = new THREE.MeshStandardMaterial({
-        color: 0x7f7f7f,
-        metalness: 0,
+        color: 0x4f4f4f,
         transparent: transparent,
         opacity: 0.2,
-        map: Textures.floor,
-        normalMap: Textures.floorNormals
+        map: Textures.tiles,
+        normalMap: Textures.tilesNormals
     })
     const ceilingMat = new THREE.MeshStandardMaterial({
         color: 0x3f3f3f,
-        metalness: 0,
         transparent: transparent,
         opacity: 0.2
     })
@@ -82,8 +80,9 @@ export function buildHangar(transparent = true) {
     lightObjects.sideLights.push(areaLight, ...lightBar2.children);
 
     const platformMat = new THREE.MeshStandardMaterial({
-        color: 0x7f7f7f,
+        color: 0x9f9f9f,
         map: Textures.scifiMetalComplex,
+        normalMap: Textures.scifiMetalComplexNormals,
         transparent: transparent,
         opacity: 0.2
     });
