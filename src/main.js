@@ -33,10 +33,12 @@ function setupThreeJs() {
 
 	window.addEventListener('resize', onResize);
 	window.addEventListener('keydown', event => {
-		if (event.code !== 'Space' || event.repeat) return;
+		if (!['Space', 'KeyT'].includes(event.code) || event.repeat) return;
+		if (event.ctrlKey || event.metaKey || event.altKey) return;
 		if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
 		event.preventDefault();
-		pauseAnimation();
+		if (event.code === 'KeyT') sceneManager.toggleLandingGear();
+		else pauseAnimation();
 	});
 	onResize();
 }

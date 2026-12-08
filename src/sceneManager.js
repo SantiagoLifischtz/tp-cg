@@ -34,6 +34,17 @@ export class SceneManager {
 	animationEnded = false;
 	paused = false;
 	landingGearTimer = 0;
+	landingGearTarget = 0;
+	clawDurations = {
+		[ClawState.FIND]: 1,
+		[ClawState.GRAB]: 0.5,
+		[ClawState.PICKUP]: 1,
+		[ClawState.MOVE]: 1,
+		[ClawState.ATTACH]: 1,
+		[ClawState.RETREAT]: 0.5,
+		[ClawState.RETURN]: 1,
+		[ClawState.IDLE]: 1,
+	};
 	clawTimeCurves = Object.fromEntries(Object.values(ClawState).map(state => [state, t => 3*t**2 - 2*t**3]));
 
 	constructor(scene, params) {
@@ -343,6 +354,10 @@ export class SceneManager {
 		this.paused = !this.paused;
 	}
 
+	toggleLandingGear() {
+		this.landingGearTarget = 1-this.landingGearTarget;
+	}
+
 	endAnimation() {
 		if (this.animationEnded) return;
 		this.animationEnded = true;
@@ -368,8 +383,6 @@ export class SceneManager {
 		this.claw.setWrist(0, 0);
 		this.claw.setGrip(2/3);
 
-		this.deployingLandingGear = true;
-		this.landingGearTimer = 0;
 	}
 
 	saveClawTransform() {
@@ -395,13 +408,12 @@ export class SceneManager {
 		this.earth.rotateY(dt*0.025);
 
 		if (this.animationStarted && !this.paused) {
-			this.lerpTimer = Math.min(1, this.lerpTimer + dt * animationSpeed);
+			this.lerpTimer = Math.min(1, this.lerpTimer + dt * animationSpeed / this.clawDurations[this.clawState]);
 			const t = this.lerpTimer === 1 ? 1 : clamp(this.clawTimeCurves[this.clawState](this.lerpTimer), 0, 1);
 
 			switch (this.clawState) {
 				case ClawState.IDLE:
 					if (!this.pieceQueue.length) {
-						this.deployingLandingGear = true;
 						this.animationEnded = true;
 						this.animationStarted = false;
 						break;
@@ -489,13 +501,9 @@ export class SceneManager {
 			}
 		}
 
-		if (this.deployingLandingGear) {
+		if (this.landingGearTimer !== this.landingGearTarget) {
+			this.landingGearTimer = clamp(this.landingGearTimer + Math.sign(this.landingGearTarget-this.landingGearTimer)*dt, 0, 1);
 			this.fuselage.animateLandingGear(this.landingGearTimer);
-			this.landingGearTimer += dt;
-			if (this.landingGearTimer >= 1) {
-				this.fuselage.animateLandingGear(1);
-				this.deployingLandingGear = false;
-			}
 		}
 	}
 
