@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import * as dat from 'dat.gui';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { CameraManager, cameraViews } from './cameraManager.js';
 
 import { SceneManager } from './sceneManager.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/Addons.js';
-let scene, camera, renderer, container, sceneManager;
+let scene, renderer, container, sceneManager, cameraManager;
+const cameraClock = new THREE.Clock();
 
 const params = {
 	curvature: 0,
@@ -27,11 +28,9 @@ function setupThreeJs() {
 
 	container.appendChild(renderer.domElement);
 
-	camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 20000);
-	camera.position.set(0, 12, 12);
-	camera.lookAt(0, 0, 0);
-
-	const controls = new OrbitControls(camera, renderer.domElement);
+	cameraManager = new CameraManager(renderer.domElement, {
+		walkingBounds: new THREE.Box2(new THREE.Vector2(-29, -29), new THREE.Vector2(29, 29))
+	});
 
 	window.addEventListener('resize', onResize);
 	onResize();
@@ -40,10 +39,12 @@ function setupThreeJs() {
 function buildScene() {
 	scene = new THREE.Scene();
 	sceneManager = new SceneManager(scene, params);
+	cameraManager.setTargets({ ship: sceneManager.fuselage.object, crane: sceneManager.claw.wrist });
 }
 
 function createUI() {
 	const gui = new dat.GUI();
+	gui.add(cameraManager, 'active', cameraViews).name('Camera').listen().onChange(index => cameraManager.setCamera(index));
 
 	const rebuild = (value) => buildScene();
 
@@ -72,8 +73,7 @@ function skipAnimation() {
 }
 
 function onResize() {
-	camera.aspect = container.offsetWidth / container.offsetHeight;
-	camera.updateProjectionMatrix();
+	cameraManager.resize(container.offsetWidth, container.offsetHeight);
 
 	renderer.setSize(container.offsetWidth, container.offsetHeight);
 }
@@ -81,7 +81,8 @@ function onResize() {
 function animate() {
 	requestAnimationFrame(animate);
 	sceneManager.animate();
-	renderer.render(scene, camera);
+	cameraManager.update(cameraClock.getDelta());
+	renderer.render(scene, cameraManager.camera);
 }
 
 setupThreeJs();
