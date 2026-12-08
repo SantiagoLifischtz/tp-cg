@@ -33,6 +33,12 @@ function setupThreeJs() {
 	});
 
 	window.addEventListener('resize', onResize);
+	window.addEventListener('keydown', event => {
+		if (event.code !== 'Space' || event.repeat) return;
+		if (event.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+		event.preventDefault();
+		pauseAnimation();
+	});
 	onResize();
 }
 
@@ -58,6 +64,7 @@ function createUI() {
 	gui.add(params, "weaponType", ["lasers", "minigun"]);
 
 	gui.add({ startAnimation }, "startAnimation").name("Build");
+	gui.add({ pauseAnimation }, "pauseAnimation").name("Pause / Resume");
 	gui.add({ skipAnimation }, "skipAnimation").name("Skip Animation");
 	gui.add({ rebuild }, "rebuild").name("Reset");
 
@@ -70,6 +77,11 @@ function startAnimation() {
 
 function skipAnimation() {
 	sceneManager.startBuild(params, true);
+}
+
+function pauseAnimation() {
+	if (!sceneManager.animationStarted) startAnimation();
+	else sceneManager.togglePause();
 }
 
 function onResize() {

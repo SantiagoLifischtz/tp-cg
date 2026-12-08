@@ -34,6 +34,7 @@ export class SceneManager {
 	clawState = ClawState.IDLE;
 	lerpTimer = 0;
 	animationEnded = false;
+	paused = false;
 	landingGearTimer = 0;
 	clawTimeCurves = Object.fromEntries(Object.values(ClawState).map(state => [state, t => 3*t**2 - 2*t**3]));
 
@@ -340,6 +341,10 @@ export class SceneManager {
 		else this.animationStarted = true;
 	}
 
+	togglePause() {
+		this.paused = !this.paused;
+	}
+
 	endAnimation() {
 		if (this.animationEnded) return;
 		this.animationEnded = true;
@@ -391,7 +396,7 @@ export class SceneManager {
 
 		this.earth.rotateY(dt*0.025);
 
-		if (this.animationStarted) {
+		if (this.animationStarted && !this.paused) {
 			this.lerpTimer = Math.min(1, this.lerpTimer + dt * animationSpeed);
 			const t = this.lerpTimer === 1 ? 1 : clamp(this.clawTimeCurves[this.clawState](this.lerpTimer), 0, 1);
 
@@ -400,6 +405,7 @@ export class SceneManager {
 					if (!this.pieceQueue.length) {
 						this.deployingLandingGear = true;
 						this.animationEnded = true;
+						this.animationStarted = false;
 						break;
 					}
 					this.assemblingPiece = this.pieceQueue.shift();
