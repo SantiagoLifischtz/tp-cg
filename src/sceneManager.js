@@ -53,7 +53,7 @@ export class SceneManager {
 
 		this.claw = new Claw();
 		this.claw.setGrip(2/3);
-		this.claw.object.position.setY(25);
+		this.claw.object.position.setY(24);
 		scene.add(this.claw.object);
 
 		this.addMinigun();

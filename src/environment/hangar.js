@@ -8,7 +8,7 @@ export function buildHangar(transparent = true) {
 
     const floorMat = new THREE.MeshStandardMaterial({
         color: 0x7f7f7f,
-        metalness: 1,
+        metalness: 0,
         transparent: transparent,
         opacity: 0.2,
         map: Textures.floor,
@@ -16,7 +16,7 @@ export function buildHangar(transparent = true) {
     })
     const ceilingMat = new THREE.MeshStandardMaterial({
         color: 0x3f3f3f,
-        metalness: 1,
+        metalness: 0,
         transparent: transparent,
         opacity: 0.2
     })
@@ -71,7 +71,7 @@ export function buildHangar(transparent = true) {
     roof.add(lightBar1);
     lightBar1.position.set(-28.5, -1, 0);
     lightBar1.rotation.set(0, Math.PI/2, 0);
-    const areaLight = new THREE.RectAreaLight(0xafffff, 30, 60, 3);
+    const areaLight = new THREE.RectAreaLight(0xafffff, 10, 60, 3);
     areaLight.rotateX(-Math.PI/2);
     lightBar1.add(areaLight);
 
@@ -79,7 +79,7 @@ export function buildHangar(transparent = true) {
     lightBar2.position.setX(28.5);
     roof.add(lightBar2);
 
-    const platformMat = new THREE.MeshPhongMaterial({
+    const platformMat = new THREE.MeshStandardMaterial({
         color: 0x7f7f7f,
         map: Textures.scifiMetalComplex,
         transparent: transparent,
@@ -90,11 +90,11 @@ export function buildHangar(transparent = true) {
     platform.position.setY(1);
     floor.add(platform);
 
-    [-18, -6, 6, 18].forEach((z) => {
-        const roofLight = new THREE.PointLight(0xffffff, 500, 50);
-        roofLight.position.set(-10, -1, z);
+    [-18, 0, 18].forEach((z) => {
+        const roofLight = new THREE.PointLight(0xffffff, 30, 50);
+        roofLight.position.set(-12, -1, z);
         const roofLight2 = roofLight.clone();
-        roofLight2.position.setX(10);
+        roofLight2.position.setX(12);
         roof.add(roofLight).add(roofLight2);
     })
 
@@ -106,14 +106,14 @@ export function buildHangar(transparent = true) {
     const floorLightPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), whiteLightMat);
     floorLightPlane.rotateX(-Math.PI/2);
     floorLightPlane.position.setY(1.01);
-    const floorLight = new THREE.RectAreaLight(0xffffff, 30, 1.5, 1.5);
+    const floorLight = new THREE.RectAreaLight(0xffffff, 10, 1.5, 1.5);
     floorLight.rotateX(Math.PI/2);
     floorLight.position.setY(1.01);
 
     floorLightCube.add(floorLight);
     floorLightCube.add(floorLightPlane);
 
-    const radius = 8;
+    const radius = 8.5;
     const tilt = Math.PI/6;
     for (let i = 0; i < 6; i++) {
         
@@ -125,6 +125,32 @@ export function buildHangar(transparent = true) {
         cube.rotation.set(-tilt, angle, 0, 'YXZ');
         platform.add(cube);
     }
+
+    const ceilingLightBox = new THREE.Mesh(new THREE.BoxGeometry(3, 2, 3), blackMat);
+    const ceilingLightTilt = Math.PI/10;
+    ceilingLightBox.position.set(0, -0.1, -12);
+    ceilingLightBox.rotation.set(-ceilingLightTilt, 0, 0);
+    
+    const ceilingLightCircle = new THREE.Mesh(new THREE.CircleGeometry(1), whiteLightMat);
+    ceilingLightCircle.rotateX(Math.PI/2);
+    ceilingLightCircle.position.setY(-1.01);
+    ceilingLightBox.add(ceilingLightCircle);
+
+    const spotLight = new THREE.SpotLight(0xffffff, 3000, 50, Math.PI/6, 0.1);
+    spotLight.position.setY(-1.01);
+    spotLight.target.position.set(0,2,0);
+
+    const spotLight2 = spotLight.clone();
+    spotLight2.target.position.set(0,2,0);
+
+    const ceilingLightBox2 = ceilingLightBox.clone();
+    ceilingLightBox2.position.setZ(12);
+    ceilingLightBox2.rotation.set(-ceilingLightTilt, Math.PI, 0, 'YXZ');
+
+    ceilingLightBox.add(spotLight);
+    ceilingLightBox2.add(spotLight2);
+
+    roof.add(ceilingLightBox).add(ceilingLightBox2);
 
     return hangar;
 }
