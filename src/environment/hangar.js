@@ -185,6 +185,50 @@ export function buildHangar(transparent = true) {
     lightObjects.frontSpotLight.push(...ceilingLightBox2.children);
     lightObjects.backSpotLight.push(...ceilingLightBox.children);
 
+    const outsideMetal = new THREE.MeshPhongMaterial({
+        color: 0x7f7f7f,
+        specular: 0xffffff
+    })
+    
+    const sideBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(1, 1, 80),
+        outsideMetal
+    )
+    sideBeam.rotation.set(0, 0, Math.PI/2);
+    sideBeam.position.set(71, 12, 0);
+
+    const solarPanelMat = new THREE.MeshPhongMaterial({
+        color: 0x10109f,
+        specular: 0xffffff,
+        shininess: 200,
+        map: Textures.tiles,
+        normalMap: Textures.tilesNormals
+    })
+
+    const solarPanel = new THREE.Mesh(
+        new THREE.BoxGeometry(30, 30, 1),
+        solarPanelMat
+    )
+
+    solarPanel.position.set(15.5, -24, 0);
+    const solarPanel2 = solarPanel.clone();
+    solarPanel2.position.setX(-15.5);
+
+    const solarPanel3 = solarPanel.clone();
+    solarPanel3.position.y += 32;
+    const solarPanel4 = solarPanel2.clone();
+    solarPanel4.position.y += 32;
+
+    sideBeam.add(solarPanel).add(solarPanel2).add(solarPanel3).add(solarPanel4);
+    sideBeam.rotateY(-Math.PI/12);
+
+    const sideBeam2 = sideBeam.clone();
+    sideBeam2.position.setX(-71);
+    sideBeam2.rotateX(Math.PI);
+
+    hangar.add(sideBeam).add(sideBeam2);
+
+
     hangar.lightGroups = {};
     for (const [name, objects] of Object.entries(lightObjects)) {
         const group = new THREE.Group();
