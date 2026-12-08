@@ -24,6 +24,8 @@ function setupThreeJs() {
 	container = document.getElementById('container3D');
 
 	renderer = new THREE.WebGLRenderer();
+	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 	RectAreaLightUniformsLib.init();
 
 	container.appendChild(renderer.domElement);

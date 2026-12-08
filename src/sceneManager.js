@@ -54,6 +54,12 @@ export class SceneManager {
 		scene.background = Textures.sky;
 
 		light.position.set(-20, 5, -50);
+		light.castShadow = true;
+		light.shadow.mapSize.set(2048, 2048);
+		Object.assign(light.shadow.camera, { left: -50, right: 50, top: 50, bottom: -50, near: 0.5, far: 150 });
+		light.shadow.camera.updateProjectionMatrix();
+		light.shadow.bias = -0.0001;
+		light.shadow.normalBias = 0.02;
 		scene.add(light);
 
 		const ambientLight = new THREE.AmbientLight(0x666666);
@@ -73,7 +79,16 @@ export class SceneManager {
 
 		this.addMinigun();
 		this.addLasers();
+		this.enableMeshShadows(scene);
 		this.buildEnvironment();
+	}
+
+	enableMeshShadows(root) {
+		root.traverse(object => {
+			if (!object.isMesh) return;
+			object.castShadow = true;
+			object.receiveShadow = true;
+		});
 	}
 
 	buildEnvironment() {
@@ -179,6 +194,10 @@ export class SceneManager {
 		}
 
 		this.fuselage = createPiece('fuselage', materials);
+		this.enableMeshShadows(this.fuselage.object);
+		this.fuselage.object.traverse(object => {
+			if (object.material === glass) object.castShadow = false;
+		});
 		this.fuselage.object.position.setY(height);
 		this.scene.add(this.fuselage.object);
 	}

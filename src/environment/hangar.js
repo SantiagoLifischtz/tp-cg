@@ -162,6 +162,12 @@ export function buildHangar(transparent = true) {
     ceilingLightBox.add(ceilingLightCircle);
 
     const spotLight = new THREE.SpotLight(0xffffff, 2000, 50, Math.PI/6, 0.1);
+    spotLight.castShadow = true;
+    spotLight.shadow.mapSize.set(1024, 1024);
+    spotLight.shadow.camera.near = 0.1;
+    spotLight.shadow.camera.far = 50;
+    spotLight.shadow.bias = -0.0001;
+    spotLight.shadow.normalBias = 0.02;
     spotLight.position.setY(-1.01);
     spotLight.target.position.set(0,2,0);
 
