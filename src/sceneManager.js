@@ -140,6 +140,14 @@ export class SceneManager {
 			metalness: 0.4
 		})
 
+		const stabilizerMaterial = new THREE.MeshStandardMaterial({
+			color: 0xffffff,
+			map: Textures.stabilizer,
+			normalMap: Textures.roughNormals,
+			roughness: 0.15,
+			metalness: 0.4
+		})
+
 		const singleStripeMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
 			map: Textures.singleStripe,
@@ -170,7 +178,7 @@ export class SceneManager {
 			opacity: 0.5,
 			side: THREE.DoubleSide,
 		});
-		this.environmentMaterials.push(stripesMaterial, singleStripeMaterial, topMaterial, black, glass);
+		this.environmentMaterials.push(stripesMaterial, singleStripeMaterial, topMaterial, black, glass, stabilizerMaterial);
 
 		const dashboardBaseMaterial = new THREE.MeshStandardMaterial({
 			color: 0xe5e8f0,
@@ -208,7 +216,7 @@ export class SceneManager {
 			windshield: glass,
 			dashboardBase: dashboardBaseMaterial,
 			dashboard: dashboardMaterial,
-			stabilizer: plainMaterial,
+			stabilizer: stabilizerMaterial,
 			legs: plainMaterial,
 			seat: seatMaterial
 		}

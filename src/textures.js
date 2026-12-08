@@ -142,6 +142,9 @@ class TextureManager {
 
         this.fabricNormals = loader.load('fabric-normal.png');
         this.fabricNormals.repeat.set(0.5, 0.5);
+
+        this.stabilizer = loader.load('stabilizer.png');
+        this.stabilizer.colorSpace = SRGBColorSpace;
     }
 }
 
