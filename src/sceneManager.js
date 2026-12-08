@@ -6,7 +6,7 @@ import { createPiece, fuselageDimensions, wingParameters } from './pieces/catalo
 import { buildHangar } from './environment/hangar';
 import { Claw } from './environment/claw';
 import { Textures } from './textures.js'
-import { getEarth, getSun } from './environment/space.js';
+import { getEarth } from './environment/space.js';
 
 export const ClawState = Object.freeze({
 	FIND: 0,
@@ -41,8 +41,11 @@ export class SceneManager {
 		this.scene = scene;
 		scene.background = Textures.sky;
 
-		light.position.set(-2000, 500, -5000);
+		light.position.set(-20, 5, -50);
 		scene.add(light);
+
+		const ambientLight = new THREE.AmbientLight(0x666666);
+		scene.add(ambientLight);
 
 		this.addFuselage();
 
@@ -68,11 +71,6 @@ export class SceneManager {
 		earth.position.set(500, 0, 2000);
 		this.scene.add(earth);
 		this.earth = earth;
-
-		const sun = getSun(100);
-		sun.position.set(-2000, 500, -5000);
-		this.scene.add(sun);
-		this.sun = sun;
 	}
 
 	addFuselage() {

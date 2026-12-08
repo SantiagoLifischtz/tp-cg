@@ -24,7 +24,7 @@ export class CameraManager {
         this.domElement = domElement;
         this.walkingBounds = walkingBounds;
         this.cameras = Object.keys(cameraViews).map(name => {
-            const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 20000);
+            const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 5000);
             camera.name = name;
             return camera;
         });
