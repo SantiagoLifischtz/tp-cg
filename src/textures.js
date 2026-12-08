@@ -134,6 +134,11 @@ class TextureManager {
 
         this.metalBox = loader.load('metal-box.png');
         this.metalBox.colorSpace = SRGBColorSpace;
+
+        this.moon = loader.load('moon.png');
+        this.moon.colorSpace = SRGBColorSpace;
+
+        this.moonNormals = loader.load('moon-normal.png');
     }
 }
 

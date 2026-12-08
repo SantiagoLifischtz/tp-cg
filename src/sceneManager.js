@@ -6,7 +6,7 @@ import { createPiece, fuselageDimensions, wingParameters } from './pieces/catalo
 import { buildHangar } from './environment/hangar';
 import { Claw } from './environment/claw';
 import { Textures } from './textures.js'
-import { getEarth } from './environment/space.js';
+import { getEarth, getMoon } from './environment/space.js';
 
 export const ClawState = Object.freeze({
 	FIND: 0,
@@ -92,10 +92,23 @@ export class SceneManager {
 	}
 
 	buildEnvironment() {
+		const earthCenter = new THREE.Group();
+		earthCenter.position.set(500, 0, 2000);
+
 		const earth = getEarth(1000);
-		earth.position.set(500, 0, 2000);
-		this.scene.add(earth);
+		earthCenter.add(earth);
+		
+		this.scene.add(earthCenter);
 		this.earth = earth;
+
+		const moon = getMoon(273);
+		moon.position.set(0, 0, -4000);
+
+		const moonPivot = new THREE.Group();
+		earthCenter.add(moonPivot);
+		moonPivot.add(moon);
+		this.moon = moon;
+		this.moonPivot = moonPivot;
 	}
 
 	captureEnvironment(renderer) {
@@ -464,6 +477,7 @@ export class SceneManager {
 		}
 
 		this.earth.rotateY(dt*0.025);
+		this.moonPivot.rotateY(dt*0.005);
 
 		if (this.animationStarted && !this.paused) {
 			this.lerpTimer = Math.min(1, this.lerpTimer + dt * animationSpeed / this.clawDurations[this.clawState]);

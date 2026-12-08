@@ -4,10 +4,22 @@ import { Textures } from '../textures';
 export function getEarth(radius) {
 
     const geometry = new THREE.SphereGeometry(radius);
-    const material = new THREE.MeshPhongMaterial({
+    const material = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         map: Textures.earth,
         normalMap: Textures.earthNormals
+    })
+
+    return new THREE.Mesh(geometry, material);
+}
+
+export function getMoon(radius) {
+
+    const geometry = new THREE.SphereGeometry(radius);
+    const material = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        map: Textures.moon,
+        normalMap: Textures.moonNormals
     })
 
     return new THREE.Mesh(geometry, material);
