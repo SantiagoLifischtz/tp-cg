@@ -9,8 +9,8 @@ export class PlaneWing extends Piece {
         bulgePos = clamp(bulgePos, 0, 1);
         const { body, cover } = createWing(length, width, bottom, top, bulgePos);
         const bulgeZ = width*bulgePos/4;
-        const topPoint = getSectionPoint(length, 0.25, top, bulgeZ);
-        const weapon = getSectionPoint(length, 0.65, top, bulgeZ);
+        const topPoint = getSectionPoint(length, 0.65, -bottom, 0);
+        const weapon = getSectionPoint(length, 0.55, top, bulgeZ);
         const bottomPoint = getSectionPoint(length, 0.25, -bottom, 0);
 
         const grabbing = getSectionPoint(length, 0.25, 0, -width/2 + width*0.25);
@@ -19,7 +19,7 @@ export class PlaneWing extends Piece {
             { point: new THREE.Vector3(0, 0, width/2), direction: new THREE.Vector3(-1, 0, 0) },
             { point: grabbing, direction: new THREE.Vector3(0, 0, 1), grip: 1 },
             new Map([
-                ['thrusterTop', { point: topPoint, direction: new THREE.Vector3(0, -1, 0) }],
+                ['thrusterTop', { point: topPoint, direction: new THREE.Vector3(0, 1, 0) }],
                 ['thrusterBottom', { point: bottomPoint, direction: new THREE.Vector3(0, 1, 0) }],
                 ['weapon', { point: weapon, direction: new THREE.Vector3(0, -1, 0) }],
             ])

@@ -10,7 +10,7 @@ export class CutterWing extends Piece {
         const top = new THREE.Vector3();
         const weapon = new THREE.Vector3();
         const grabbing = new THREE.Vector3();
-        sample(0.225, 0.35, top);
+        sample(0.225, 0.25, top);
         sample(0.225, 0.65, weapon);
         sample(0.45, 0.15, grabbing);
         grabbing.add(new THREE.Vector3(0, 0, -width*0.2));

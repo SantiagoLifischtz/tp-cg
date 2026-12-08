@@ -164,13 +164,13 @@ export class SceneManager {
 
 	addTubeThrusters() {
 		const material = new THREE.MeshPhongMaterial({
-			color: 0x5f4f4f,
+			color: 0x7f7f7f,
 			specular: 0x4f4f4f
 		})
 
 		const lightMaterial = new THREE.MeshStandardMaterial({
 			color: 0x000000,
-			emissive: 0xffbfbf,
+			emissive: 0xbfffff,
 			emissiveIntensity: 1,
 			side: THREE.DoubleSide
 		});
