@@ -5,6 +5,7 @@ import { CameraManager, cameraViews } from './cameraManager.js';
 import { SceneManager } from './sceneManager.js';
 import { defaultPieceParameters, wingParameters } from './pieces/catalog.js';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/Addons.js';
+import { Textures } from './textures.js';
 let scene, renderer, container, sceneManager, cameraManager;
 const cameraClock = new THREE.Clock();
 const hangarLights = { sideLights: true, roofLights: true, ceilingLights: true, floorLights: true };
@@ -44,11 +45,16 @@ function setupThreeJs() {
 }
 
 function buildScene() {
+	sceneManager?.environmentTarget.texture.dispose();
+	sceneManager?.environmentTarget.dispose();
 	scene = new THREE.Scene();
 	sceneManager = new SceneManager(scene, params);
 	for (const [name, visible] of Object.entries(hangarLights)) {
 		sceneManager.hangar.lightGroups[name].visible = visible;
 	}
+	sceneManager.captureEnvironment(renderer);
+	sceneManager.addFuselage();
+	sceneManager.applyEnvironmentMap();
 	cameraManager.setTargets({ ship: sceneManager.fuselage.object, crane: sceneManager.claw.wrist });
 }
 
@@ -111,7 +117,9 @@ function animate() {
 	renderer.render(scene, cameraManager.camera);
 }
 
-setupThreeJs();
-buildScene();
-createUI();
-animate();
+Textures.ready.then(() => {
+	setupThreeJs();
+	buildScene();
+	createUI();
+	animate();
+});

@@ -1,10 +1,14 @@
-import { CubeTexture, ImageLoader, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector2 } from "three";
+import { CubeTexture, ImageLoader, LoadingManager, RepeatWrapping, SRGBColorSpace, TextureLoader } from "three";
 
 class TextureManager {
 
+    hangarEnvironment = null;
+
     constructor() {
         
-        const loader = new TextureLoader();
+        const manager = new LoadingManager();
+        this.ready = new Promise(resolve => { manager.onLoad = resolve; });
+        const loader = new TextureLoader(manager);
         loader.setPath('textures/');
 
         this.uvMap = loader.load('uv-map.png')
@@ -14,7 +18,7 @@ class TextureManager {
 
         this.sky = new CubeTexture();
         this.sky.colorSpace = SRGBColorSpace;
-        new ImageLoader().setPath('textures/').load('sky-cubemap.png', image => {
+        new ImageLoader(manager).setPath('textures/').load('sky-cubemap.png', image => {
             const size = image.width/3;
             const faces = [[2, 1], [0, 1], [1, 0], [1, 2], [1, 1], [1, 3]];
             this.sky.images = faces.map(([x, y], index) => {

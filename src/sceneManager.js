@@ -28,6 +28,7 @@ const uvMat = new THREE.MeshPhongMaterial({
 
 export class SceneManager {
 
+	environmentMaterials = [];
 	timer = new Timer();
 	clawState = ClawState.IDLE;
 	lerpTimer = 0;
@@ -58,8 +59,6 @@ export class SceneManager {
 		const ambientLight = new THREE.AmbientLight(0x666666);
 		scene.add(ambientLight);
 
-		this.addFuselage();
-
 		this.addWings(params);
 		this.addTriangleThrusters();
 		this.addTubeThrusters();
@@ -84,29 +83,56 @@ export class SceneManager {
 		this.earth = earth;
 	}
 
+	captureEnvironment(renderer) {
+		this.environmentTarget = new THREE.WebGLCubeRenderTarget(256, {
+			type: THREE.HalfFloatType,
+			generateMipmaps: true,
+			minFilter: THREE.LinearMipmapLinearFilter,
+		});
+		const camera = new THREE.CubeCamera(0.1, 20000, this.environmentTarget);
+		camera.position.set(0, 13.25, 0);
+		camera.update(renderer, this.scene);
+		Textures.hangarEnvironment = this.environmentTarget.texture;
+	}
+
+	applyEnvironmentMap() {
+		for (const material of this.environmentMaterials) {
+			material.envMap = Textures.hangarEnvironment;
+			material.needsUpdate = true;
+		}
+	}
+
 	addFuselage() {
 
 		const stripesMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
 			map: Textures.blackWhiteStripes,
-			normalMap: Textures.roughNormals
+			normalMap: Textures.roughNormals,
+			roughness: 0.15,
+			metalness: 0.4
 		})
 
 		const singleStripeMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
 			map: Textures.singleStripe,
-			normalMap: Textures.zoomedInRough
+			normalMap: Textures.zoomedInRough,
+			roughness: 0.15,
+			metalness: 0.4
 		})
 
 		const topMaterial = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
 			map: Textures.fuselageTop,
-			normalMap: Textures.roughNormals
+			normalMap: Textures.roughNormals,
+			roughness: 0.3,
+			metalness: 0.4,
 		})
 
 		const black = new THREE.MeshStandardMaterial({
 			color: 0x000000,
-			normalMap: Textures.zoomedInRough
+			normalMap: Textures.zoomedInRough,
+			roughness: 0.15,
+			metalness: 0.4
 		})
 
 		const glass = new THREE.MeshPhongMaterial({
@@ -116,6 +142,7 @@ export class SceneManager {
 			opacity: 0.5,
 			side: THREE.DoubleSide,
 		});
+		this.environmentMaterials.push(stripesMaterial, singleStripeMaterial, topMaterial, black, glass);
 
 		const dashboardBaseMaterial = new THREE.MeshStandardMaterial({
 			color: 0xe5e8f0,
@@ -228,7 +255,9 @@ export class SceneManager {
 		const whiteBlackBorders = new THREE.MeshStandardMaterial({
 			color: 0xffffff,
 			map: Textures.whiteBlackBorders,
-			normalMap: Textures.roughNormals
+			normalMap: Textures.roughNormals,
+			roughness: 0.3,
+			metalness: 0.4
 		});
 
 		const voxelMat = new THREE.MeshStandardMaterial({
@@ -241,6 +270,8 @@ export class SceneManager {
 
 		const black = new THREE.MeshStandardMaterial({
 			color: 0x000000,
+			roughness: 0.15,
+			metalness: 0.4
 		});
 
 		const wingMaterials = {
@@ -249,6 +280,7 @@ export class SceneManager {
 			penguin: { base: whiteBlackBorders, cover: black },
 			plane: { base: whiteBlackBorders, cover: black },
 		};
+		this.environmentMaterials.push(black, whiteBlackBorders);
 		
 		const wingFactories = Object.keys(wingParameters).map(type => () => createPiece(type, wingMaterials[type], params));
 
