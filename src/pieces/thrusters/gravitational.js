@@ -10,6 +10,7 @@ export class GravitationalThruster extends Piece {
                 point: new THREE.Vector3(0, -smallHeight-bigHeight*0.5, -(smallRadius+bigRadius)/2),
                 direction: new THREE.Vector3(0, 0, 1),
                 grip: 0.95,
+                retreatMotion: new THREE.Vector3(0, 0, -1),
             }
         );
         const geometry = createGeometry(smallRadius, smallHeight, bigRadius, bigHeight, width);

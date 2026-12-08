@@ -11,6 +11,7 @@ export class TubeThruster extends Piece {
                 point: new THREE.Vector3(0, tubeHeight+(backRadius+middleRadius)/2+width/2, -length*0.75),
                 direction: new THREE.Vector3(0, 0, 1),
                 grip: 1,
+                retreatMotion: new THREE.Vector3(0, 0, -1),
             }
         );
 

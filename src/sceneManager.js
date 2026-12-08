@@ -14,8 +14,9 @@ export const ClawState = Object.freeze({
 	PICKUP: 2,
 	MOVE: 3,
 	ATTACH: 4,
-	RETURN: 5,
-	IDLE: 6
+	RETREAT: 5,
+	RETURN: 6,
+	IDLE: 7
 });
 
 const animationSpeed = 1;
@@ -467,15 +468,21 @@ export class SceneManager {
 						} else {
 							const { piece, port } = this.attachmentTarget;
 							this.assemblingPiece.attachTo(piece, port);
-							this.setClawState(ClawState.RETURN);
+							this.retreatPosition = this.assemblingPiece.getRetreatPosition();
+							this.setClawState(ClawState.RETREAT);
 						}
 					}
 					break;
 				}
 
+				case ClawState.RETREAT:
+					this.claw.setGrabPosition(this.previousClawTransform.position.clone().lerp(this.retreatPosition, t));
+					this.claw.setGrip(THREE.MathUtils.lerp(this.previousClawTransform.grip, 2/3, t));
+					if (this.lerpTimer === 1) this.setClawState(ClawState.RETURN);
+					break;
+
 				case ClawState.RETURN:
 					this.raiseClaw(t);
-					this.claw.setGrip(THREE.MathUtils.lerp(this.previousClawTransform.grip, 2/3, t));
 					if (this.lerpTimer === 1) this.setClawState(ClawState.IDLE);
 					break;
 

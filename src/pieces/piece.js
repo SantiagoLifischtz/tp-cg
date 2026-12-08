@@ -4,7 +4,8 @@ export class Piece {
 
     /**
      * @param {{point: THREE.Vector3, direction: THREE.Vector3}} attachment
-     * @param {{point: THREE.Vector3, direction: THREE.Vector3, grip: number}} grabbing
+     * @param {{point: THREE.Vector3, direction: THREE.Vector3, grip: number, retreatMotion?: THREE.Vector3}} grabbing
+     * Retreat motion uses the grabbing helper's axes (+Z follows direction), in scene units.
      * @param {Map<string, {point: THREE.Vector3, direction: THREE.Vector3, waypoints?: THREE.Vector3[]}>} attachmentPorts
      * Waypoints are offsets from the port point, in this piece's local coordinates.
      */
@@ -40,6 +41,15 @@ export class Piece {
         const position = this.object.localToWorld(this.grabbing.point.clone());
         const direction = this.grabbing.direction.clone().transformDirection(this.object.matrixWorld);
         return { position, direction, grip: this.grabbing.grip };
+    }
+
+    getRetreatPosition() {
+        const { position } = this.getGrab();
+        const motion = this.grabbing.retreatMotion ?? new THREE.Vector3();
+        const frame = new THREE.Matrix4().lookAt(this.grabbing.direction, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
+        const offset = motion.clone().applyMatrix4(frame)
+            .transformDirection(this.object.matrixWorld).multiplyScalar(motion.length());
+        return position.add(offset);
     }
 
     /**

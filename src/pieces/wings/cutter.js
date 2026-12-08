@@ -19,7 +19,8 @@ export class CutterWing extends Piece {
 
         super(
             { point: new THREE.Vector3(0, 0, width/2), direction: new THREE.Vector3(-1, 0, 0) },
-            { point: grabbing, direction: new THREE.Vector3(0, 0, -1), grip: 1 },
+            { point: grabbing, direction: new THREE.Vector3(0, 0, -1), grip: 1,
+                retreatMotion: new THREE.Vector3(0, 0, -2) },
             new Map([
                 ['thrusterTop', { point: top, direction: new THREE.Vector3(0, -1, 0) }],
                 ['thrusterBottom', { point: bottom, direction: new THREE.Vector3(0, 1, 0),

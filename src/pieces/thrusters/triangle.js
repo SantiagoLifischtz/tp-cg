@@ -11,6 +11,7 @@ export class TriangleThruster extends Piece {
                 point: new THREE.Vector3(0, 0, -length/2),
                 direction: new THREE.Vector3(0, 0, 1),
                 grip: clawGrip,
+                retreatMotion: new THREE.Vector3(0, 0, -1),
             }
         );
         this.object.add(new THREE.Mesh(createGeometry(length, width, height, startScale), material));
