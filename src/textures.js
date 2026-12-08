@@ -127,6 +127,9 @@ class TextureManager {
 
         this.zoomedInRough = this.roughNormals.clone();
         this.zoomedInRough.repeat.set(0.5,0.5);
+
+        this.metalBox = loader.load('metal-box.png');
+        this.metalBox.colorSpace = SRGBColorSpace;
     }
 }
 

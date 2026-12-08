@@ -23,22 +23,35 @@ export class Claw {
         
         this.object = new THREE.Group();
 
-        const armMaterial = new THREE.MeshStandardMaterial({
-            color: 0xbfbfbf,
-            metalness: 1,
-        });
-
-        const metalMat = new THREE.MeshStandardMaterial({
-            color: 0x7f7f7f,
+        const plainMetal = new THREE.MeshPhongMaterial({
+            color: 0x4f4f4f,
+            specular: 0xffffff,
+        })
+        const complexMetal = new THREE.MeshStandardMaterial({
+            color: 0x9f9f9f,
             map: Textures.scifiMetalComplex,
             normalMap: Textures.scifiMetalComplexNormals
         });
-        metalMat.map = metalMat.map.clone();
-        metalMat.map.repeat.set(10,0.1);
-        metalMat.normalMap = metalMat.normalMap.clone();
-        metalMat.normalMap.repeat.set(10,0.1);
 
-        const rails = this.buildRails(metalMat);
+        const stretchedComplexMetal = complexMetal.clone();
+        stretchedComplexMetal.map = stretchedComplexMetal.map.clone();
+        stretchedComplexMetal.map.repeat.set(10,0.1);
+        stretchedComplexMetal.normalMap = stretchedComplexMetal.normalMap.clone();
+        stretchedComplexMetal.normalMap.repeat.set(10,0.1);
+
+        const telescopingMaterial = new THREE.MeshPhongMaterial({
+            color: 0x9f9f9f,
+            map: Textures.square
+        })
+        const topBoxMaterial = complexMetal.clone();
+        const jointMaterial = plainMetal.clone();
+        const forearmMaterial = plainMetal.clone();
+        const fingerMaterial = plainMetal.clone();
+        
+
+        const centerRailMat = plainMetal.clone();
+        const middleRailMat = plainMetal.clone();
+        const rails = this.buildRails(stretchedComplexMetal, centerRailMat, middleRailMat);
         this.object.add(rails.group);
 
         const arm = new THREE.Group();
@@ -52,7 +65,8 @@ export class Claw {
             const t = i/boxCount;
             const size = (1-t)*maxSize + t*minSize;
 
-            const box = new THREE.Mesh(new THREE.BoxGeometry(size, boxHeight, size), armMaterial);
+            const box = new THREE.Mesh(new THREE.BoxGeometry(size, boxHeight, size), i === 0 ? topBoxMaterial : telescopingMaterial);
+            if (i === 0) box.geometry.scale((size+1e-4)/size, (boxHeight+1e-4)/boxHeight, (size+1e-4)/size);
             if (this.boxes.length > 0) {
                 this.boxes.at(-1).add(box);
             }
@@ -63,19 +77,19 @@ export class Claw {
         }
         this.boxes.shift();
 
-        const ball1 = new THREE.Mesh(new THREE.SphereGeometry(minSize/2), armMaterial);
+        const ball1 = new THREE.Mesh(new THREE.SphereGeometry(minSize/2), jointMaterial);
         const ball2 = ball1.clone();
         ball1.position.setY(-boxHeight/2);
         this.boxes.at(-1).add(ball1);
 
-        const forearm = new THREE.Mesh(new THREE.BoxGeometry(forearmSize.x, forearmSize.y, forearmSize.z), armMaterial);
+        const forearm = new THREE.Mesh(new THREE.BoxGeometry(forearmSize.x, forearmSize.y, forearmSize.z), forearmMaterial);
         forearm.position.setY(-forearmSize.y/2);
         ball1.add(forearm);
 
         forearm.add(ball2);
         ball2.position.setY(-forearmSize.y/2);
 
-        const hand = this.buildHand(armMaterial);
+        const hand = this.buildHand(fingerMaterial);
         ball2.add(hand);
 
         this.elbow = ball1;
@@ -86,7 +100,7 @@ export class Claw {
         this.setExtension(0);
     }
 
-    buildRails(material) {
+    buildRails(material, centerMaterial, middleMaterial) {
 
         const rails = new THREE.Group();
 
@@ -101,7 +115,7 @@ export class Claw {
 
         const rightRail = leftRail.clone();
 
-        const middleBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 2*rangeZ), material);
+        const middleBox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1, 2*rangeZ), middleMaterial);
         middleBox.position.setX(0.75);
         leftRail.add(middleBox);
         
@@ -115,7 +129,7 @@ export class Claw {
 
         rails.add(leftRail).add(rightRail);
 
-        const centerRail = new THREE.Mesh(new THREE.BoxGeometry(2*(rangeX+xOffset), 1, 1), material);
+        const centerRail = new THREE.Mesh(new THREE.BoxGeometry(2*(rangeX+xOffset), 1, 1), centerMaterial);
         rails.add(centerRail);
 
         return {group: rails, centerRail: centerRail};
