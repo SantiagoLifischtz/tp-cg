@@ -125,26 +125,27 @@ export function buildHangar(transparent = true) {
         emissive: 0xffffff
     })
 
-    const floorLightCube = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), blackMat);
-    const floorLightPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), whiteLightMat);
+    const floorLightCube = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), blackMat);
+    const floorLightPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), whiteLightMat);
     floorLightPlane.rotateX(-Math.PI/2);
-    floorLightPlane.position.setY(1.01);
-    const floorLight = new THREE.RectAreaLight(0xffffff, 10, 1.5, 1.5);
+    floorLightPlane.position.setY(0.501);
+    const floorLight = new THREE.RectAreaLight(0xffffff, 40, 0.75, 0.75);
     floorLight.rotateX(Math.PI/2);
-    floorLight.position.setY(1.01);
+    floorLight.position.setY(0.501);
 
     floorLightCube.add(floorLight);
     floorLightCube.add(floorLightPlane);
 
     const radius = 8.5;
     const tilt = Math.PI/6;
-    for (let i = 0; i < 6; i++) {
+    const count = 8;
+    for (let i = 0; i < count; i++) {
         
-        const angle = Math.PI/2+i*Math.PI/3;
+        const angle = Math.PI/2+i*2*Math.PI/count;
         const pos = new THREE.Vector2(Math.cos(angle), Math.sin(angle)).multiplyScalar(radius);
 
         const cube = i == 0 ? floorLightCube : floorLightCube.clone();
-        cube.position.set(pos.y, 0.2, pos.x);
+        cube.position.set(pos.y, 0.35, pos.x);
         cube.rotation.set(-tilt, angle, 0, 'YXZ');
         platform.add(cube);
         lightObjects.floorLights.push(...cube.children);
@@ -157,7 +158,7 @@ export function buildHangar(transparent = true) {
     
     const ceilingLightCircle = new THREE.Mesh(new THREE.CircleGeometry(1), whiteLightMat);
     ceilingLightCircle.rotateX(Math.PI/2);
-    ceilingLightCircle.position.setY(-1.01);
+    ceilingLightCircle.position.setY(-1.001);
     ceilingLightBox.add(ceilingLightCircle);
 
     const spotLight = new THREE.SpotLight(0xffffff, 2000, 50, Math.PI/6, 0.1);
